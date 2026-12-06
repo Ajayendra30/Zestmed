@@ -221,6 +221,7 @@ export default function PatientDashboardPage({ onOpenPrescriptionModal }) {
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [healthTipIndex, setHealthTipIndex] = useState(0);
+  const [showAllHealthTips, setShowAllHealthTips] = useState(false);
 
   // Real Database Bookings for Logged-In User
   const [userBookings, setUserBookings] = useState([]);
@@ -707,16 +708,36 @@ export default function PatientDashboardPage({ onOpenPrescriptionModal }) {
   // Health Tips Carousel Items
   const healthTips = [
     {
-      title: 'Stay Healthy Stay Active',
-      text: 'Drink enough water, eat a balanced diet and get regular checkups.'
+      title: 'Stay Hydrated',
+      text: 'Drink at least 8-10 glasses of water daily to maintain optimal energy levels and kidney function.'
     },
     {
-      title: 'Assam Monsoon Care',
-      text: 'Stay hydrated with boiled water, use mosquito nets, and keep home first-aid stocked.'
+      title: 'Daily Physical Activity',
+      text: 'Aim for 30 minutes of brisk walking, stretching, or light exercise every day to boost heart health.'
+    },
+    {
+      title: 'Balanced Nutrition',
+      text: 'Include fresh seasonal vegetables, whole grains, and lean proteins in every meal while limiting excess sugar and salt.'
+    },
+    {
+      title: 'Quality Sleep Hygiene',
+      text: 'Get 7-8 hours of restful sleep nightly and avoid screens 45 minutes before bedtime for better recovery.'
     },
     {
       title: 'Preventive Lab Checks',
-      text: 'Regular lipid profile and HbA1c screening helps manage metabolic health early.'
+      text: 'Regular lipid profile, thyroid, and HbA1c screening helps detect and manage metabolic health early.'
+    },
+    {
+      title: 'Assam Monsoon Care',
+      text: 'Stay hydrated with boiled or filtered water, use mosquito protection, and keep home first-aid stocked.'
+    },
+    {
+      title: 'Stress & Mindful Breathing',
+      text: 'Take 10 minutes daily for deep breathing or meditation to lower blood pressure and support mental clarity.'
+    },
+    {
+      title: 'Posture & Eye Breaks',
+      text: 'Follow the 20-20-20 rule during screen work: every 20 minutes, look 20 feet away for 20 seconds.'
     }
   ];
 
@@ -2856,7 +2877,7 @@ export default function PatientDashboardPage({ onOpenPrescriptionModal }) {
                       </div>
                       <button
                         type="button"
-                        onClick={() => addToast('More daily wellness tips coming soon!', 'info')}
+                        onClick={() => setShowAllHealthTips(true)}
                         className="text-[11px] font-semibold text-[#00A887] hover:underline cursor-pointer"
                       >
                         View All →
@@ -2867,29 +2888,85 @@ export default function PatientDashboardPage({ onOpenPrescriptionModal }) {
                     <div className="w-full h-24 rounded-xl bg-slate-50/70 border border-slate-100 flex items-center justify-center p-2 overflow-hidden my-2">
                       <img
                         src="/dashboard/health-tips-water.png"
-                        alt="Stay Hydrated"
+                        alt={healthTips[healthTipIndex]?.title || 'Stay Hydrated'}
                         className="h-full w-auto object-contain drop-shadow-xs"
                       />
                     </div>
 
                     <div className="mt-1">
                       <h4 className="text-xs font-bold text-slate-900">
-                        Stay Hydrated
+                        {healthTips[healthTipIndex]?.title || 'Stay Hydrated'}
                       </h4>
                       <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
-                        Drink at least 8-10 glasses of water daily to maintain optimal energy levels and kidney function.
+                        {healthTips[healthTipIndex]?.text}
                       </p>
                     </div>
                   </div>
 
                   {/* Carousel Indicators */}
                   <div className="flex items-center justify-center gap-1.5 pt-3 mt-1 border-t border-slate-50">
-                    <span className="w-4 h-1.5 rounded-full bg-[#00A887]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-slate-200" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-slate-200" />
+                    {healthTips.map((tip, idx) => (
+                      <button
+                        key={tip.title}
+                        type="button"
+                        aria-label={`Show health tip: ${tip.title}`}
+                        onClick={() => setHealthTipIndex(idx)}
+                        className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                          idx === healthTipIndex ? 'w-4 bg-[#00A887]' : 'w-1.5 bg-slate-200 hover:bg-slate-300'
+                        }`}
+                      />
+                    ))}
                   </div>
                 </div>
               </div>
+
+              {showAllHealthTips && (
+                <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+                  <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-hidden shadow-xl border border-slate-100 flex flex-col">
+                    <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-xl bg-emerald-50 text-[#00A68A] flex items-center justify-center">
+                          <Cross className="w-4 h-4 stroke-[2]" />
+                        </div>
+                        <div>
+                          <h3 className="text-base font-bold text-slate-900">Daily Health Tips</h3>
+                          <p className="text-xs text-slate-500">{healthTips.length} Daily Wellness Guides</p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowAllHealthTips(false)}
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
+                        aria-label="Close health tips"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <div className="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {healthTips.map((tip, idx) => (
+                        <div
+                          key={tip.title}
+                          onClick={() => {
+                            setHealthTipIndex(idx);
+                            setShowAllHealthTips(false);
+                          }}
+                          className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
+                            idx === healthTipIndex
+                              ? 'border-[#00A887] bg-emerald-50/40'
+                              : 'border-slate-100 bg-slate-50/50 hover:border-emerald-200'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <h4 className="text-xs font-bold text-slate-900">{tip.title}</h4>
+                            <span className="text-[10px] font-semibold text-[#00A887]">#{idx + 1}</span>
+                          </div>
+                          <p className="text-[11px] text-slate-600 mt-1 leading-relaxed">{tip.text}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
             </>
           )}
 
