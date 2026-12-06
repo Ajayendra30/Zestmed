@@ -428,54 +428,54 @@ export default function SurgeryDetailPage() {
           STEPPER (Shown on Steps 2, 3, 4)
           ========================================================================= */}
       {step !== 1 && step !== 'confirmed' && (
-        <div className="w-full bg-white border-b border-slate-200/80 py-4 px-4">
-          <div className="flex items-center justify-center max-w-xl mx-auto">
+        <div className="w-full bg-white border-b border-slate-200/80 py-3 sm:py-4 px-3 sm:px-4">
+          <div className="flex items-center justify-between sm:justify-center max-w-xl mx-auto">
             {/* Step 1: Service */}
-            <div className="flex items-center gap-2 cursor-pointer" onClick={() => setStep(1)}>
-              <div className="w-7 h-7 rounded-full bg-[#007A64] text-white flex items-center justify-center text-xs font-bold shadow-2xs">
+            <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 cursor-pointer shrink-0" onClick={() => setStep(1)}>
+              <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#007A64] text-white flex items-center justify-center text-[11px] sm:text-xs font-bold shadow-2xs">
                 ✓
               </div>
-              <span className="text-xs sm:text-sm font-bold text-slate-900">Service</span>
+              <span className="text-[11px] sm:text-sm font-bold text-slate-900">Service</span>
             </div>
 
-            <div className="w-8 sm:w-16 h-[2px] bg-[#007A64] mx-2" />
+            <div className="flex-1 sm:flex-none sm:w-16 h-[2px] bg-[#007A64] mx-1.5 sm:mx-2 mb-4 sm:mb-0" />
 
             {/* Step 2: Details */}
-            <div className="flex items-center gap-2 cursor-pointer" onClick={() => setStep(2)}>
-              <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shadow-2xs ${
+            <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 cursor-pointer shrink-0" onClick={() => setStep(2)}>
+              <div className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold shadow-2xs ${
                 step >= 2 ? 'bg-[#007A64] text-white' : 'bg-slate-200 text-slate-500'
               }`}>
                 {step > 2 ? '✓' : '2'}
               </div>
-              <span className={`text-xs sm:text-sm font-bold ${step >= 2 ? 'text-slate-900' : 'text-slate-400'}`}>
+              <span className={`text-[11px] sm:text-sm font-bold ${step >= 2 ? 'text-slate-900' : 'text-slate-400'}`}>
                 Details
               </span>
             </div>
 
-            <div className={`w-8 sm:w-16 h-[2px] mx-2 ${step >= 3 ? 'bg-[#007A64]' : 'bg-slate-200'}`} />
+            <div className={`flex-1 sm:flex-none sm:w-16 h-[2px] mx-1.5 sm:mx-2 mb-4 sm:mb-0 ${step >= 3 ? 'bg-[#007A64]' : 'bg-slate-200'}`} />
 
             {/* Step 3: Schedule */}
-            <div className="flex items-center gap-2 cursor-pointer" onClick={() => step > 3 && setStep(3)}>
-              <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shadow-2xs ${
+            <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 cursor-pointer shrink-0" onClick={() => step > 3 && setStep(3)}>
+              <div className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold shadow-2xs ${
                 step >= 3 ? 'bg-[#007A64] text-white' : 'bg-slate-200 text-slate-500'
               }`}>
                 {step > 3 ? '✓' : '3'}
               </div>
-              <span className={`text-xs sm:text-sm font-bold ${step >= 3 ? 'text-slate-900' : 'text-slate-400'}`}>
+              <span className={`text-[11px] sm:text-sm font-bold ${step >= 3 ? 'text-slate-900' : 'text-slate-400'}`}>
                 Schedule
               </span>
             </div>
 
-            <div className={`w-8 sm:w-16 h-[2px] mx-2 ${step >= 4 ? 'bg-[#007A64]' : 'bg-slate-200'}`} />
+            <div className={`flex-1 sm:flex-none sm:w-16 h-[2px] mx-1.5 sm:mx-2 mb-4 sm:mb-0 ${step >= 4 ? 'bg-[#007A64]' : 'bg-slate-200'}`} />
 
             {/* Step 4: Payment */}
-            <div className="flex items-center gap-2">
-              <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shadow-2xs ${
+            <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 shrink-0">
+              <div className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-bold shadow-2xs ${
                 step >= 4 ? 'bg-[#007A64] text-white' : 'bg-slate-200 text-slate-500'
               }`}>
                 4
               </div>
-              <span className={`text-xs sm:text-sm font-bold ${step >= 4 ? 'text-slate-900' : 'text-slate-400'}`}>
+              <span className={`text-[11px] sm:text-sm font-bold ${step >= 4 ? 'text-slate-900' : 'text-slate-400'}`}>
                 Payment
               </span>
             </div>
