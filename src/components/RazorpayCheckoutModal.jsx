@@ -122,9 +122,6 @@ export default function RazorpayCheckoutModal({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-sm font-bold text-white tracking-wide">Razorpay Payment Gateway</h3>
-                <span className="text-[9px] font-black uppercase tracking-wider bg-emerald-400 text-slate-900 px-1.5 py-0.2 rounded font-mono">
-                  Official SDK
-                </span>
               </div>
               <p className="text-[11px] text-slate-300">ZESTMED Healthcare Merchant Hub</p>
             </div>
