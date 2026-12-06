@@ -663,8 +663,8 @@ export default function Navbar({
                     <div
                       className="fixed left-3 right-3 top-16 sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 w-auto sm:w-[320px] max-h-[calc(100dvh-80px)] sm:max-h-[calc(100vh-90px)] overflow-y-auto overscroll-contain bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200/90 dark:border-slate-700/80 z-[100] animate-scale-up"
                     >
-                      {/* Top Branded Header Wave */}
-                      <div className="relative overflow-hidden px-4 pt-3 pb-2.5 bg-gradient-to-r from-white via-teal-50/50 to-emerald-100/70 dark:from-slate-900 dark:via-slate-800/80 dark:to-teal-950/60 border-b border-slate-100 dark:border-slate-800">
+                      {/* Top Branded Header Wave (Desktop/Tablet only) */}
+                      <div className="hidden sm:block relative overflow-hidden px-4 pt-3 pb-2.5 bg-gradient-to-r from-white via-teal-50/50 to-emerald-100/70 dark:from-slate-900 dark:via-slate-800/80 dark:to-teal-950/60 border-b border-slate-100 dark:border-slate-800">
                         <img
                           src="/logo.png"
                           alt="Zestmed Diagnostics & Polyclinic"
@@ -675,8 +675,8 @@ export default function Navbar({
                       </div>
 
                       {/* 1. Profile Section */}
-                      <div className="px-4 py-3.5 flex items-center gap-3.5 border-b border-slate-100 dark:border-slate-800">
-                        <div className="w-12 h-12 rounded-full bg-[#008F83] text-white flex items-center justify-center font-bold text-base shrink-0 ring-2 ring-[#008F83]/30 shadow-xs overflow-hidden">
+                      <div className="px-3.5 sm:px-4 py-2.5 sm:py-3.5 flex items-center gap-3 sm:gap-3.5 border-b border-slate-100 dark:border-slate-800">
+                        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#008F83] text-white flex items-center justify-center font-bold text-sm sm:text-base shrink-0 ring-2 ring-[#008F83]/30 shadow-xs overflow-hidden">
                           {avatarUrl && !avatarLoadFailed ? (
                             <img
                               src={avatarUrl}
@@ -693,15 +693,15 @@ export default function Navbar({
                           <p className="text-xs text-slate-500 dark:text-slate-400 font-mono truncate mt-0.5">
                             {displayMobile || 'Mobile not provided'}
                           </p>
-                          <span className="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950/70 text-[#008F83] dark:text-teal-300 text-[11px] font-semibold border border-teal-200/60 dark:border-teal-800/60">
+                          <span className="hidden sm:inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950/70 text-[#008F83] dark:text-teal-300 text-[11px] font-semibold border border-teal-200/60 dark:border-teal-800/60">
                             <User className="w-3 h-3" />
                             <span>{user?.role || 'Patient'}</span>
                           </span>
                         </div>
                       </div>
 
-                      {/* 2. Appearance Settings */}
-                      <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 space-y-2">
+                      {/* 2. Appearance Settings (Desktop/Tablet only) */}
+                      <div className="hidden sm:block px-4 py-3 border-b border-slate-100 dark:border-slate-800 space-y-2">
                         <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-200">
                           <Moon className="w-4 h-4 text-[#008F83]" />
                           <span>Appearance</span>
@@ -733,14 +733,14 @@ export default function Navbar({
                       </div>
 
                       {/* 3. Account Navigation */}
-                      <div className="p-2 space-y-0.5">
+                      <div className="p-1.5 sm:p-2 space-y-0.5">
                         <button
                           type="button"
                           onClick={() => {
                             setUserDropdownOpen(false);
                             setNotificationSettingsOpen(true);
                           }}
-                          className="w-full flex items-center justify-between px-3 py-2 text-sm text-slate-800 dark:text-slate-200 hover:text-[#008F83] hover:bg-teal-50/70 dark:hover:bg-slate-800 rounded-xl transition font-semibold cursor-pointer group"
+                          className="w-full flex items-center justify-between px-3 py-1.5 sm:py-2 text-sm text-slate-800 dark:text-slate-200 hover:text-[#008F83] hover:bg-teal-50/70 dark:hover:bg-slate-800 rounded-xl transition font-semibold cursor-pointer group"
                         >
                           <span className="flex items-center gap-2.5 min-w-0">
                             <Bell className="w-4 h-4 text-[#008F83] shrink-0" />
@@ -752,18 +752,19 @@ export default function Navbar({
                         <Link
                           to="/patient-dashboard"
                           onClick={() => setUserDropdownOpen(false)}
-                          className="flex items-center justify-between px-3 py-2 text-sm text-slate-800 dark:text-slate-200 hover:text-[#008F83] hover:bg-teal-50/70 dark:hover:bg-slate-800 rounded-xl transition font-semibold cursor-pointer group"
+                          className="flex items-center justify-between px-3 py-1.5 sm:py-2 text-sm text-slate-800 dark:text-slate-200 hover:text-[#008F83] hover:bg-teal-50/70 dark:hover:bg-slate-800 rounded-xl transition font-semibold cursor-pointer group"
                         >
                           <span className="flex items-center gap-2.5 min-w-0">
                             <LayoutDashboard className="w-4 h-4 text-[#008F83] shrink-0" />
-                            <span className="truncate">Patient Dashboard</span>
+                            <span className="truncate sm:hidden">My Dashboard</span>
+                            <span className="truncate hidden sm:inline">Patient Dashboard</span>
                           </span>
                           <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#008F83] shrink-0" />
                         </Link>
                       </div>
 
                       {/* Zestmed Services Section */}
-                      <div className="px-2 pb-2 space-y-0.5">
+                      <div className="px-1.5 sm:px-2 pb-1.5 sm:pb-2 space-y-0.5">
                         <div className="px-3 py-1 rounded-lg bg-teal-50/90 dark:bg-teal-950/50 text-[#008F83] dark:text-teal-300 text-xs font-bold">
                           Zestmed Services
                         </div>
@@ -771,7 +772,7 @@ export default function Navbar({
                         <Link
                           to="/patient-dashboard/bookings"
                           onClick={() => setUserDropdownOpen(false)}
-                          className="flex items-center justify-between px-3 py-2 text-sm text-slate-800 dark:text-slate-200 hover:text-[#008F83] hover:bg-teal-50/70 dark:hover:bg-slate-800 rounded-xl transition font-semibold cursor-pointer group"
+                          className="flex items-center justify-between px-3 py-1.5 sm:py-2 text-sm text-slate-800 dark:text-slate-200 hover:text-[#008F83] hover:bg-teal-50/70 dark:hover:bg-slate-800 rounded-xl transition font-semibold cursor-pointer group"
                         >
                           <span className="flex items-center gap-2.5 min-w-0">
                             <ClipboardList className="w-4 h-4 text-[#008F83] shrink-0" />
@@ -783,7 +784,7 @@ export default function Navbar({
                         <Link
                           to="/patient-dashboard/prescription"
                           onClick={() => setUserDropdownOpen(false)}
-                          className="flex items-center justify-between px-3 py-2 text-sm text-slate-800 dark:text-slate-200 hover:text-[#008F83] hover:bg-teal-50/70 dark:hover:bg-slate-800 rounded-xl transition font-semibold cursor-pointer group"
+                          className="flex items-center justify-between px-3 py-1.5 sm:py-2 text-sm text-slate-800 dark:text-slate-200 hover:text-[#008F83] hover:bg-teal-50/70 dark:hover:bg-slate-800 rounded-xl transition font-semibold cursor-pointer group"
                         >
                           <span className="flex items-center gap-2.5 min-w-0">
                             <FileText className="w-4 h-4 text-[#008F83] shrink-0" />
@@ -795,7 +796,7 @@ export default function Navbar({
                         <Link
                           to="/patient-dashboard/records"
                           onClick={() => setUserDropdownOpen(false)}
-                          className="flex items-center justify-between px-3 py-2 text-sm text-slate-800 dark:text-slate-200 hover:text-[#008F83] hover:bg-teal-50/70 dark:hover:bg-slate-800 rounded-xl transition font-semibold cursor-pointer group"
+                          className="flex items-center justify-between px-3 py-1.5 sm:py-2 text-sm text-slate-800 dark:text-slate-200 hover:text-[#008F83] hover:bg-teal-50/70 dark:hover:bg-slate-800 rounded-xl transition font-semibold cursor-pointer group"
                         >
                           <span className="flex items-center gap-2.5 min-w-0">
                             <Heart className="w-4 h-4 text-[#008F83] shrink-0" />
@@ -806,7 +807,7 @@ export default function Navbar({
                       </div>
 
                       {/* 4. Support Section */}
-                      <div className="px-2 pb-2 space-y-0.5">
+                      <div className="px-1.5 sm:px-2 pb-1.5 sm:pb-2 space-y-0.5">
                         <div className="px-3 py-1 rounded-lg bg-teal-50/90 dark:bg-teal-950/50 text-[#008F83] dark:text-teal-300 text-xs font-bold">
                           Support
                         </div>
@@ -814,7 +815,7 @@ export default function Navbar({
                         <a
                           href="mailto:support@zestmed.com"
                           onClick={() => setUserDropdownOpen(false)}
-                          className="flex items-center gap-2.5 px-3 py-2 text-sm text-slate-700 dark:text-slate-200 hover:text-[#008F83] hover:bg-teal-50/70 dark:hover:bg-slate-800 rounded-xl transition font-medium"
+                          className="flex items-center gap-2.5 px-3 py-1.5 sm:py-2 text-sm text-slate-700 dark:text-slate-200 hover:text-[#008F83] hover:bg-teal-50/70 dark:hover:bg-slate-800 rounded-xl transition font-medium"
                         >
                           <Mail className="w-4 h-4 text-[#008F83] shrink-0" />
                           <span className="truncate">support@zestmed.com</span>
@@ -825,7 +826,7 @@ export default function Navbar({
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={() => setUserDropdownOpen(false)}
-                          className="flex items-center gap-2.5 px-3 py-2 text-sm text-slate-700 dark:text-slate-200 hover:text-[#008F83] hover:bg-teal-50/70 dark:hover:bg-slate-800 rounded-xl transition font-medium"
+                          className="flex items-center gap-2.5 px-3 py-1.5 sm:py-2 text-sm text-slate-700 dark:text-slate-200 hover:text-[#008F83] hover:bg-teal-50/70 dark:hover:bg-slate-800 rounded-xl transition font-medium"
                         >
                           <MessageCircle className="w-4 h-4 text-[#25D366] shrink-0" />
                           <span className="truncate">WhatsApp +91 92791 25091</span>
@@ -833,14 +834,14 @@ export default function Navbar({
                       </div>
 
                       {/* 5. Log Out */}
-                      <div className="p-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+                      <div className="p-1.5 sm:p-2 pt-1 border-t border-slate-100 dark:border-slate-800">
                         <button
                           type="button"
                           onClick={() => {
                             setUserDropdownOpen(false);
                             logout();
                           }}
-                          className="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-sm text-rose-600 dark:text-rose-400 bg-rose-50/90 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-950/70 rounded-xl transition text-left font-bold cursor-pointer"
+                          className="w-full flex items-center gap-2.5 px-3.5 py-2 sm:py-2.5 text-sm text-rose-600 dark:text-rose-400 bg-rose-50/90 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-950/70 rounded-xl transition text-left font-bold cursor-pointer"
                         >
                           <LogOut className="w-4 h-4 shrink-0" />
                           <span>Log Out</span>
