@@ -358,12 +358,12 @@ test('typed cancellation API updates all six owned booking categories and reject
   assert.equal(frontendBookings.length, bookingCases.length, 'same booking references in separate tables must remain separate cards');
   assert.deepEqual(new Set(frontendBookings.map((row) => row.itemType)), new Set(['doctor', 'surgery', 'physiotherapy', 'wellness', 'lab', 'medicine']));
   assert.equal(frontendBookings.find((row) => row.itemType === 'medicine').items.length, 1);
-  assert.equal(frontendBookings.find((row) => row.itemType === 'lab').bookingStatus, 'Pending Collection');
+  assert.equal(frontendBookings.find((row) => row.itemType === 'lab').bookingStatus, 'Pending Approval');
 
   for (const item of bookingCases) {
     const result = await cancelPatientBooking({ itemType: item.type, id: item.id });
     assert.equal(result[item.statusColumn], 'Cancelled', `${item.type} cancellation should return updated row`);
-    const saved = getModel(item.table).findBy(item.idColumn, item.id, patient);
+    const saved = await getModel(item.table).findBy(item.idColumn, item.id, patient);
     assert.equal(saved[item.statusColumn], 'Cancelled', `${item.type} cancellation should persist in SQLite`);
   }
 

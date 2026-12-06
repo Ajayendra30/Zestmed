@@ -9,14 +9,14 @@ const readAuthorizationToken = (authHeader) => {
   return token && token !== 'null' && token !== 'undefined' ? token : null;
 };
 
-export const getAuthenticatedUser = (authHeader) => {
+export const getAuthenticatedUser = async (authHeader) => {
   const token = readAuthorizationToken(authHeader);
   if (!token) return null;
 
   // Staff and patient identities are accepted only from unexpired, server-stored,
   // non-revoked session tokens issued after server-side OTP verification.
   if (token.startsWith('zm_stf_') || token.startsWith('zm_pat_')) {
-    return verifyStaffAccessToken(token) || verifyPatientAccessToken(token);
+    return (await verifyStaffAccessToken(token)) || (await verifyPatientAccessToken(token));
   }
 
   // Existing patient API clients still use their legacy encoded profile. Never
@@ -29,16 +29,20 @@ export const getAuthenticatedUser = (authHeader) => {
   return null;
 };
 
-export const attachAuthenticatedUser = (req, _res, next) => {
-  const authorization = req.headers.authorization || req.headers['x-auth-token'];
-  const token = readAuthorizationToken(authorization);
-  req.user = getAuthenticatedUser(authorization);
-  if (req.user && (token?.startsWith('zm_pat_') || token?.startsWith('zm_stf_'))) {
-    req.authType = req.user.aud === 'zestmed-patient' ? 'patient-session' : 'staff-session';
-  } else {
-    req.authType = req.user ? 'legacy-patient' : null;
+export const attachAuthenticatedUser = async (req, _res, next) => {
+  try {
+    const authorization = req.headers.authorization || req.headers['x-auth-token'];
+    const token = readAuthorizationToken(authorization);
+    req.user = await getAuthenticatedUser(authorization);
+    if (req.user && (token?.startsWith('zm_pat_') || token?.startsWith('zm_stf_'))) {
+      req.authType = req.user.aud === 'zestmed-patient' ? 'patient-session' : 'staff-session';
+    } else {
+      req.authType = req.user ? 'legacy-patient' : null;
+    }
+    next();
+  } catch (error) {
+    next(error);
   }
-  next();
 };
 
 export const requireAuth = (req, _res, next) => {

@@ -1,6 +1,6 @@
 import { basename, extname } from 'node:path';
 import { getModel } from '../models/index.js';
-import { createStorageToken, readStorageFile } from '../sqliteStore.js';
+import { createSignedStorageToken, readFileFromStorage } from '../dataStore.js';
 import { createZipArchive } from '../utils/zipArchive.js';
 import { createReportSummaryPdf } from '../utils/reportPdf.js';
 import { ApiError } from '../utils/apiError.js';
@@ -29,10 +29,10 @@ const isCancelled = (row) => /(cancel|reject|declin|no show|refunded)/i.test(Str
 const reportId = (row) => String(firstValue(row.booking_number, row.booking_id, row.bookingId, row.order_number, row.id, row.report_id) || '').trim();
 const rowPhone = (row) => normalizePhone(firstValue(row.phone, row.patient_phone, row.patientPhone, row.customer_phone, row.phone_number));
 
-const findPatientContext = (user) => {
+const findPatientContext = async (user) => {
   const phone = normalizePhone(user?.phone || user?.contact);
   if (!phone) throw new ApiError(403, 'A verified patient account is required to access reports.', 'PATIENT_ACCOUNT_REQUIRED');
-  const profileRows = getModel('profiles').findAll(user, { limit: 500 });
+  const profileRows = await getModel('profiles').findAll(user, { limit: 500 });
   const profile = profileRows.find((row) => normalizePhone(row.phone) === phone);
   if (!profile) throw new ApiError(403, 'The patient profile for this session could not be verified.', 'PATIENT_PROFILE_REQUIRED');
   return { phone, profile };
@@ -80,9 +80,9 @@ const deriveMimeType = (row) => {
   return dataMatch?.[1]?.toLowerCase() || (REPORT_MIME_TYPES.has(explicit) ? explicit : '') || mimeFromReference(reference, firstValue(row.report_file_name, row.reportFileName, row.file_name, row.fileName));
 };
 
-const addBookingReports = (patient, table, category, relatedReports, reportMap) => {
-  const bookings = getModel(table).findAll({ ...patient.profile, phone: patient.phone, role: 'Patient' }, { orders: [{ column: 'created_at', ascending: false }], limit: 2000 })
-    .filter((booking) => ownedByPatient(booking, patient) && !isCancelled(booking));
+const addBookingReports = async (patient, table, category, relatedReports, reportMap) => {
+  const allBookings = await getModel(table).findAll({ ...patient.profile, phone: patient.phone, role: 'Patient' }, { orders: [{ column: 'created_at', ascending: false }], limit: 2000 });
+  const bookings = allBookings.filter((booking) => ownedByPatient(booking, patient) && !isCancelled(booking));
 
   for (const booking of bookings) {
     const bookingRef = reportId(booking);
@@ -140,13 +140,13 @@ const addBookingReports = (patient, table, category, relatedReports, reportMap) 
   }
 };
 
-const makePatientReports = (user) => {
-  const patient = findPatientContext(user);
-  const reports = getModel('reports').findAll({ ...patient.profile, phone: patient.phone, role: 'Patient' }, { orders: [{ column: 'created_at', ascending: false }], limit: 2000 })
-    .filter((row) => ownedByPatient(row, patient));
+const makePatientReports = async (user) => {
+  const patient = await findPatientContext(user);
+  const allReports = await getModel('reports').findAll({ ...patient.profile, phone: patient.phone, role: 'Patient' }, { orders: [{ column: 'created_at', ascending: false }], limit: 2000 });
+  const reports = allReports.filter((row) => ownedByPatient(row, patient));
   const result = new Map();
-  addBookingReports(patient, 'test_bookings', 'diagnostic', reports, result);
-  addBookingReports(patient, 'wellness_bookings', 'wellness_package', reports, result);
+  await addBookingReports(patient, 'test_bookings', 'diagnostic', reports, result);
+  await addBookingReports(patient, 'wellness_bookings', 'wellness_package', reports, result);
 
   // Legacy standalone report rows are included only when they are explicitly owned by this profile.
   for (const row of reports) {
@@ -189,8 +189,8 @@ const makePatientReports = (user) => {
 
 const publicReport = ({ _row, ...report }) => report;
 
-export const listPatientReports = (req, res) => {
-  const { reports } = makePatientReports(req.user);
+export const listPatientReports = async (req, res) => {
+  const { reports } = await makePatientReports(req.user);
   const counts = {
     total: reports.length,
     completed: reports.filter((report) => report.isPublished).length,
@@ -210,8 +210,8 @@ export const listPatientReports = (req, res) => {
   res.json({ success: true, data: { reports: reports.map(publicReport), counts, labPartner } });
 };
 
-const findOwnedReport = (user, id) => {
-  const { reports } = makePatientReports(user);
+const findOwnedReport = async (user, id) => {
+  const { reports } = await makePatientReports(user);
   return reports.find((report) => report.id === id || report.bookingId === id || report.reportRecordId === id) || null;
 };
 
@@ -251,13 +251,13 @@ const buildLabReportRecord = (merged, category, bookingRef, attached = null) => 
   };
 };
 
-const findBookingReportForLabStaff = (user, id) => {
+const findBookingReportForLabStaff = async (user, id) => {
   const target = String(id || '').trim();
   if (!target) return null;
-  const reports = getModel('reports').findAll(user, { orders: [{ column: 'created_at', ascending: false }], limit: 2000 });
+  const reports = await getModel('reports').findAll(user, { orders: [{ column: 'created_at', ascending: false }], limit: 2000 });
 
   for (const [table, category] of [['test_bookings', 'diagnostic'], ['wellness_bookings', 'wellness_package']]) {
-    const bookings = getModel(table).findAll(user, { orders: [{ column: 'created_at', ascending: false }], limit: 2000 });
+    const bookings = await getModel(table).findAll(user, { orders: [{ column: 'created_at', ascending: false }], limit: 2000 });
     for (const booking of bookings) {
       const bookingRef = reportId(booking);
       if (!bookingRef) continue;
@@ -315,7 +315,7 @@ const readResultsSummary = (report) => {
   return { buffer, contentType: 'application/pdf', fileName };
 };
 
-const readReportDocument = (report) => {
+const readReportDocument = async (report) => {
   if (!report?.isPublished) throw new ApiError(409, 'This report has not been published yet.', 'REPORT_NOT_PUBLISHED');
   const row = report._row || {};
   const reference = reportFileReference(row);
@@ -335,8 +335,8 @@ const readReportDocument = (report) => {
     const storage = parseStorageReference(reference);
     if (!storage) throw new ApiError(404, 'The report file is not available in secure report storage.', 'REPORT_FILE_NOT_FOUND');
     try {
-      const token = createStorageToken(storage.bucket, storage.path);
-      const stored = readStorageFile({ ...storage, token });
+      const token = await createSignedStorageToken(storage.bucket, storage.path);
+      const stored = await readFileFromStorage({ ...storage, token });
       buffer = stored.buffer;
       contentType = stored.contentType;
     } catch {
@@ -367,29 +367,29 @@ const setFileHeaders = (res, document, disposition) => {
   res.set('X-Content-Type-Options', 'nosniff');
 };
 
-export const getPatientReportFile = (req, res) => {
-  const report = findOwnedReport(req.user, req.params.id);
+export const getPatientReportFile = async (req, res) => {
+  const report = await findOwnedReport(req.user, req.params.id);
   if (!report) throw new ApiError(404, 'Report was not found for this patient account.', 'REPORT_NOT_FOUND');
-  const document = readReportDocument(report);
+  const document = await readReportDocument(report);
   setFileHeaders(res, document, req.query.download === '1' ? 'attachment' : 'inline');
   res.send(document.buffer);
 };
 
-export const getLabReportFile = (req, res) => {
-  const report = findBookingReportForLabStaff(req.user, req.params.id);
+export const getLabReportFile = async (req, res) => {
+  const report = await findBookingReportForLabStaff(req.user, req.params.id);
   if (!report) throw new ApiError(404, 'Report was not found.', 'REPORT_NOT_FOUND');
-  const document = readReportDocument(report);
+  const document = await readReportDocument(report);
   setFileHeaders(res, document, req.query.download === '1' ? 'attachment' : 'inline');
   res.send(document.buffer);
 };
 
-export const downloadAllPatientReports = (req, res) => {
-  const { reports } = makePatientReports(req.user);
+export const downloadAllPatientReports = async (req, res) => {
+  const { reports } = await makePatientReports(req.user);
   const entries = [];
   let totalBytes = 0;
   for (const report of reports.filter((item) => item.isPublished && item.fileAvailable)) {
     try {
-      const document = readReportDocument(report);
+      const document = await readReportDocument(report);
       if (totalBytes + document.buffer.length > MAX_ARCHIVE_BYTES) throw new ApiError(413, 'The report archive exceeds the 100 MB limit.', 'REPORT_ARCHIVE_TOO_LARGE');
       totalBytes += document.buffer.length;
       const baseName = safeFileName(document.fileName, `${safeFileName(report.labId, 'Lab_Report')}.pdf`);

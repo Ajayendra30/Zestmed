@@ -139,5 +139,12 @@ export const persistPatientBooking = async (client, { table, idColumn, id, profi
     }
   }
 
+  if (error?.code === 'CATALOG_ITEM_UNAVAILABLE' || error?.statusCode === 409) {
+    throw Object.assign(new Error(error.message || 'This service is no longer available for new bookings.'), {
+      statusCode: 409,
+      code: error.code || 'CATALOG_ITEM_UNAVAILABLE',
+    });
+  }
+
   throw new Error(`Booking could not be saved to SQLite: ${error?.message || 'SQLite returned no booking.'}`);
 };

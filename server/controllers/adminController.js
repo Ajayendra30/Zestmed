@@ -1,55 +1,116 @@
 import { getModel, models } from '../models/index.js';
 
-export const getDashboardSummary = (req, res) => {
-  const count = (table) => getModel(table).findAll(req.user, { limit: 100000 }).length;
+export const getDashboardSummary = async (req, res) => {
+  const count = async (table) => (await getModel(table).findAll(req.user, { limit: 100000 })).length;
+  const [
+    patients,
+    medicineOrders,
+    labBookings,
+    doctorAppointments,
+    physiotherapyBookings,
+    surgeryBookings,
+    wellnessBookings,
+    payments,
+    inventoryItems,
+  ] = await Promise.all([
+    count('profiles'),
+    count('orders'),
+    count('test_bookings'),
+    count('doctor_appointments'),
+    count('physiotherapy_bookings'),
+    count('surgery_bookings'),
+    count('wellness_bookings'),
+    count('payments'),
+    count('medicines'),
+  ]);
   res.json({
     success: true,
     data: {
-      patients: count('profiles'),
-      medicineOrders: count('orders'),
-      labBookings: count('test_bookings'),
-      doctorAppointments: count('doctor_appointments'),
-      physiotherapyBookings: count('physiotherapy_bookings'),
-      surgeryBookings: count('surgery_bookings'),
-      wellnessBookings: count('wellness_bookings'),
-      payments: count('payments'),
-      inventoryItems: count('medicines'),
+      patients,
+      medicineOrders,
+      labBookings,
+      doctorAppointments,
+      physiotherapyBookings,
+      surgeryBookings,
+      wellnessBookings,
+      payments,
+      inventoryItems,
     },
   });
 };
 
-export const getAdminSidebarCounts = (req, res) => {
-  const count = (table) => Number(getModel(table).query({ operation: 'select', limit: 0 }, req.user).count || 0);
-  const doctorAppointments = count('doctor_appointments');
-  const physiotherapyBookings = count('physiotherapy_bookings');
-  const surgeryBookings = count('surgery_bookings');
-  const labBookings = count('test_bookings');
-  const wellnessBookings = count('wellness_bookings');
+export const getAdminSidebarCounts = async (req, res) => {
+  const count = async (table) => Number((await getModel(table).query({ operation: 'select', limit: 0 }, req.user)).count || 0);
+  const [
+    users,
+    medicines,
+    labTests,
+    surgeryPackages,
+    wellnessPackages,
+    physiotherapyServices,
+    doctors,
+    doctorAppointments,
+    physiotherapyBookings,
+    surgeryBookings,
+    labBookings,
+    wellnessBookings,
+    orders,
+    paymentsAndRefunds,
+    labExecutives,
+    reports,
+    prescriptions,
+    supportComplaints,
+  ] = await Promise.all([
+    count('profiles'),
+    count('medicines'),
+    count('diagnostic_tests'),
+    count('health_packages'),
+    count('wellness_packages'),
+    count('physiotherapy_services'),
+    count('doctors'),
+    count('doctor_appointments'),
+    count('physiotherapy_bookings'),
+    count('surgery_bookings'),
+    count('test_bookings'),
+    count('wellness_bookings'),
+    count('orders'),
+    count('payments'),
+    count('lab_executives'),
+    count('reports'),
+    count('prescriptions'),
+    count('inquiries'),
+  ]);
 
   res.json({
     success: true,
     data: {
-      users: count('profiles'),
-      medicines: count('medicines'),
-      labTests: count('diagnostic_tests'),
-      surgeryPackages: count('health_packages'),
-      wellnessPackages: count('wellness_packages'),
-      physiotherapyServices: count('physiotherapy_services'),
-      doctors: count('doctors'),
+      users,
+      medicines,
+      labTests,
+      surgeryPackages,
+      wellnessPackages,
+      physiotherapyServices,
+      doctors,
       bookings: doctorAppointments + physiotherapyBookings + surgeryBookings + labBookings + wellnessBookings,
-      orders: count('orders'),
-      paymentsAndRefunds: count('payments'),
-      labExecutives: count('lab_executives'),
-      reports: count('reports'),
-      prescriptions: count('prescriptions'),
-      supportComplaints: count('inquiries'),
+      orders,
+      paymentsAndRefunds,
+      labExecutives,
+      reports,
+      prescriptions,
+      supportComplaints,
     },
   });
 };
 
-export const getAdminBookings = (req, res) => {
+export const getAdminBookings = async (req, res) => {
   const tables = ['orders', 'test_bookings', 'doctor_appointments', 'physiotherapy_bookings', 'surgery_bookings', 'wellness_bookings'];
-  const bookings = tables.flatMap((table) => models[table].findAll(req.user, { orders: [{ column: 'created_at', ascending: false }] }).map((row) => ({ ...row, source_table: table })));
+  const groups = await Promise.all(
+    tables.map(async (table) => {
+      const rows = await models[table].findAll(req.user, { orders: [{ column: 'created_at', ascending: false }] });
+      return rows.map((row) => ({ ...row, source_table: table }));
+    })
+  );
+  const bookings = groups.flat();
   bookings.sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
   res.json({ success: true, count: bookings.length, data: bookings });
 };

@@ -1,4 +1,4 @@
-import { SQLITE_TABLES } from '../config/database.js';
+import { SQLITE_TABLES } from '../storeLogic.js';
 import { SQLiteModel } from './sqliteModel.js';
 
 export const models = Object.freeze(Object.fromEntries(
@@ -7,6 +7,6 @@ export const models = Object.freeze(Object.fromEntries(
 
 export const getModel = (table) => {
   const model = models[table];
-  if (!model) throw new Error(`Unknown SQLite model: ${table}`);
+  if (!model) throw new Error(`Unknown database model: ${table}`);
   return model;
 };

@@ -30,7 +30,7 @@ import { ApiError } from '../utils/apiError.js';
 const router = Router();
 const asyncRoute = (handler) => (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
 
-router.use(attachAuthenticatedUser);
+router.use(asyncRoute(attachAuthenticatedUser));
 
 router.get('/health', (_req, res) => res.json({ success: true, status: 'ok', service: 'ZESTMED Express API', timestamp: new Date().toISOString() }));
 
@@ -44,7 +44,7 @@ router.get(['/packages/wellness', '/wellness-packages', '/packages/wellness'], a
 
 router.post('/payments/create-order', requireAuth, asyncRoute(createOrder));
 router.post('/payments/verify', requireAuth, asyncRoute(verifyPayment));
-router.post('/payments/record-failure', requireAuth, recordPaymentFailure);
+router.post('/payments/record-failure', requireAuth, asyncRoute(recordPaymentFailure));
 
 router.get('/cart', requireAuth, asyncRoute(getCart));
 router.post('/cart/sync', requireAuth, asyncRoute(syncCart));
@@ -59,37 +59,37 @@ router.post('/bookings/physiotherapy', requireAuth, asyncRoute(createPhysiothera
 router.post('/bookings/lab-test', requireAuth, asyncRoute(createLabBooking));
 router.post('/bookings/wellness', requireAuth, asyncRoute(createWellnessBooking));
 router.post('/orders/medicine', requireAuth, asyncRoute(createMedicineOrder));
-router.get('/user/bookings', requireAuth, listUserBookings);
-router.get('/user/orders', requireAuth, listUserOrders);
+router.get('/user/bookings', requireAuth, asyncRoute(listUserBookings));
+router.get('/user/orders', requireAuth, asyncRoute(listUserOrders));
 router.patch('/bookings/:type/:id/cancel', requireAuth, asyncRoute(cancelPatientBooking));
 router.patch('/bookings/:type/:id/review', requireAuth, requireLabStaff, asyncRoute(reviewLabBooking));
-router.get('/bookings', requireAuth, listBookings);
+router.get('/bookings', requireAuth, asyncRoute(listBookings));
 router.post('/bookings', requireAuth, asyncRoute(createBooking));
 
-router.get('/notifications', requireAuth, listNotifications);
-router.post('/notifications', requireAuth, createNotification);
-router.post('/notifications/mark-read', requireAuth, markNotificationsRead);
+router.get('/notifications', requireAuth, asyncRoute(listNotifications));
+router.post('/notifications', requireAuth, asyncRoute(createNotification));
+router.post('/notifications/mark-read', requireAuth, asyncRoute(markNotificationsRead));
 
-router.get('/prescriptions', requireAuth, listPrescriptions);
-router.post('/prescriptions', requireAuth, createPrescription);
-router.post('/prescriptions/status', requireAuth, requireLabStaff, updatePrescriptionStatus);
+router.get('/prescriptions', requireAuth, asyncRoute(listPrescriptions));
+router.post('/prescriptions', requireAuth, asyncRoute(createPrescription));
+router.post('/prescriptions/status', requireAuth, requireLabStaff, asyncRoute(updatePrescriptionStatus));
 router.delete('/prescriptions/:id', requireAuth, asyncRoute(deletePrescription));
 
 router.get('/reviews', asyncRoute(listReviews));
 router.post('/reviews', asyncRoute(createReview));
-router.post(['/reviews/status', '/reviews/moderate'], requireAuth, requireAdmin, moderateReview);
-router.post('/reviews/reply', requireAuth, requireAdmin, replyToReview);
+router.post(['/reviews/status', '/reviews/moderate'], requireAuth, requireAdmin, asyncRoute(moderateReview));
+router.post('/reviews/reply', requireAuth, requireAdmin, asyncRoute(replyToReview));
 router.delete('/reviews/:id', requireAuth, requireAdmin, asyncRoute(deleteReview));
 
-router.get('/audit-logs', requireAuth, requireAdmin, listAuditLogs);
-router.post('/audit-logs', requireAuth, requireAdmin, createAuditLog);
+router.get('/audit-logs', requireAuth, requireAdmin, asyncRoute(listAuditLogs));
+router.post('/audit-logs', requireAuth, requireAdmin, asyncRoute(createAuditLog));
 router.all('/audit-logs', immutableAuditLog);
 router.all('/audit-logs/:id', immutableAuditLog);
 
 router.get(['/support', '/support/tickets'], requireAuth, asyncRoute(listSupportTickets));
 router.post(['/support', '/support/tickets'], requireAuth, asyncRoute(createSupportTicket));
-router.post('/support/status', requireAuth, requireAdmin, updateSupportStatus);
-router.post('/support/reply', requireAuth, requireAdmin, replyToSupportTicket);
+router.post('/support/status', requireAuth, requireAdmin, asyncRoute(updateSupportStatus));
+router.post('/support/reply', requireAuth, requireAdmin, asyncRoute(replyToSupportTicket));
 router.delete('/support/:id', requireAuth, requireAdmin, asyncRoute(deleteSupportTicket));
 
 // MVC REST resources.
@@ -100,7 +100,7 @@ router.post('/v1/patient-auth/request-otp', asyncRoute(sendPatientOtp));
 router.post('/v1/patient-auth/verify-otp', asyncRoute(verifyPatientOtpCode));
 router.post('/v1/patient-auth/logout', requireAuth, asyncRoute(endPatientSession));
 router.get('/v1/auth/me', requireAuth, asyncRoute(getCurrentSession));
-router.post('/v1/auth/logout', requireAuth, endSession);
+router.post('/v1/auth/logout', requireAuth, asyncRoute(endSession));
 router.get('/v1/auth/session', requireAuth, asyncRoute(getCurrentSession));
 
 // Patient-owned diagnostic and wellness package reports. File responses are
@@ -150,8 +150,8 @@ router.patch('/v1/inventory/:id', requireAuth, requireLabStaff, asyncRoute(adjus
 
 router.post('/v1/surgery-packages/bookings', requireAuth, asyncRoute(createSurgeryBooking));
 router.post('/v1/bookings', requireAuth, asyncRoute(createBooking));
-router.get('/v1/bookings', requireAuth, listBookings);
-router.get('/v1/orders', requireAuth, listUserOrders);
+router.get('/v1/bookings', requireAuth, asyncRoute(listBookings));
+router.get('/v1/orders', requireAuth, asyncRoute(listUserOrders));
 
 router.use((req, _res, next) => next(new ApiError(404, `API route not found: ${req.method} ${req.originalUrl}`, 'NOT_FOUND')));
 

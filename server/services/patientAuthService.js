@@ -1,5 +1,5 @@
 import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
-import { sqliteDatabase } from '../sqliteStore.js';
+import { getAuthStore, getOrCreateMetadataSecret, getRowsForTable } from '../dataStore.js';
 import { ApiError } from '../utils/apiError.js';
 
 const OTP_TTL_MS = 5 * 60 * 1000;
@@ -14,10 +14,6 @@ const DEFAULT_PATIENT_TEST_OTP = '123456';
 const normalizePhone = (value) => String(value || '').replace(/\D/g, '').slice(-10);
 const normalizeRole = (value) => String(value || '').trim().toLowerCase().replaceAll('_', ' ').replace(/\s+/g, ' ');
 
-/**
- * Fixed testing OTP mode is restricted to development or an explicit testing
- * configuration flag (OTP_TEST_MODE=true) and stays disabled in strict production.
- */
 const isFixedOtpTestingEnabled = () =>
   process.env.OTP_TEST_MODE === 'true' ||
   (process.env.NODE_ENV === 'development' && process.env.OTP_DEV_MODE === 'true');
@@ -38,31 +34,27 @@ const getConfiguredPatientTestOtp = () => {
 };
 
 let cachedPatientOtpKey;
-const getOtpKey = () => {
+const getOtpKey = async () => {
   if (cachedPatientOtpKey) return cachedPatientOtpKey;
-  const get = sqliteDatabase.prepare('SELECT value FROM app_metadata WHERE key = ?');
-  const set = sqliteDatabase.prepare('INSERT INTO app_metadata(key, value) VALUES (?, ?) ON CONFLICT(key) DO NOTHING');
-  let secret = get.get('patient_otp_signing_secret')?.value;
-  if (!secret) {
-    set.run('patient_otp_signing_secret', randomBytes(48).toString('base64url'));
-    secret = get.get('patient_otp_signing_secret')?.value;
-  }
-  cachedPatientOtpKey = secret;
-  return secret;
+  cachedPatientOtpKey = await getOrCreateMetadataSecret('patient_otp_signing_secret', () => randomBytes(48).toString('base64url'));
+  return cachedPatientOtpKey;
 };
 
-const digestOtp = (phone, code) => createHmac('sha256', getOtpKey()).update(`${phone}:${code}`).digest();
+const digestOtp = async (phone, code) => createHmac('sha256', await getOtpKey()).update(`${phone}:${code}`).digest();
 const hashSessionToken = (token) => createHash('sha256').update(String(token || '')).digest('hex');
-const readRows = (table) => sqliteDatabase.prepare(`SELECT data_json FROM "${table}"`).all().map(({ data_json }) => JSON.parse(data_json));
 
-const findPatientProfile = (phone) => readRows('profiles').find((row) => normalizePhone(row.phone || row.mobile || row.phone_number) === phone) || null;
+const findPatientProfile = async (phone) => {
+  const rows = await getRowsForTable('profiles');
+  return rows.find((row) => normalizePhone(row.phone || row.mobile || row.phone_number) === phone) || null;
+};
 
-const isStaffProfile = (profile) => {
+const isStaffProfile = async (profile) => {
   const profileId = String(profile?.id || profile?.user_id || '');
   const names = [profile?.role, profile?.account_role, profile?.staff_role].filter(Boolean).map(normalizeRole);
   if (profileId) {
-    const roleMap = new Map(readRows('roles').map((role) => [String(role.id || role.role_id || ''), normalizeRole(role.name || role.role_name)]));
-    for (const assignment of readRows('user_roles')) {
+    const [roles, assignments] = await Promise.all([getRowsForTable('roles'), getRowsForTable('user_roles')]);
+    const roleMap = new Map(roles.map((role) => [String(role.id || role.role_id || ''), normalizeRole(role.name || role.role_name)]));
+    for (const assignment of assignments) {
       if (String(assignment.user_id || assignment.profile_id || '') !== profileId) continue;
       names.push(normalizeRole(assignment.role || assignment.role_name || assignment.name || roleMap.get(String(assignment.role_id || ''))));
     }
@@ -70,37 +62,45 @@ const isStaffProfile = (profile) => {
   return names.some((role) => ['admin', 'administrator', 'super admin', 'super administrator', 'site admin', 'lab', 'lab executive', 'lab staff'].includes(role));
 };
 
-const isStaffPhone = (phone) => isStaffProfile(findPatientProfile(phone)) || readRows('lab_executives').some((row) =>
-  normalizePhone(row.phone || row.mobile || row.phone_number || row.mobile_number || row.contact) === phone &&
-  row.is_active !== false && row.active !== false &&
-  !['inactive', 'disabled', 'suspended', 'terminated', 'blocked', 'deleted'].includes(normalizeRole(row.status))
-);
+const isStaffPhone = async (phone) => {
+  if (await isStaffProfile(await findPatientProfile(phone))) return true;
+  const executives = await getRowsForTable('lab_executives');
+  return executives.some((row) =>
+    normalizePhone(row.phone || row.mobile || row.phone_number || row.mobile_number || row.contact) === phone &&
+    row.is_active !== false && row.active !== false &&
+    !['inactive', 'disabled', 'suspended', 'terminated', 'blocked', 'deleted'].includes(normalizeRole(row.status))
+  );
+};
 
 export const requestPatientOtp = async (rawPhone) => {
   const phone = normalizePhone(rawPhone);
   if (!/^[6-9]\d{9}$/.test(phone)) throw new ApiError(400, 'Enter a valid 10-digit Indian mobile number.', 'INVALID_PHONE');
-  const profile = findPatientProfile(phone);
-  if (isStaffPhone(phone) || (profile && ['inactive', 'disabled', 'suspended', 'deleted'].includes(normalizeRole(profile.status)))) {
+  const profile = await findPatientProfile(phone);
+  if (await isStaffPhone(phone) || (profile && ['inactive', 'disabled', 'suspended', 'deleted'].includes(normalizeRole(profile.status)))) {
     throw new ApiError(403, 'This number cannot sign in through the patient portal.', 'PATIENT_ACCOUNT_UNAUTHORIZED');
   }
 
   const fixedOtp = getConfiguredPatientTestOtp();
   const now = Date.now();
-  const previous = sqliteDatabase.prepare('SELECT * FROM patient_auth_challenges WHERE phone = ?').get(phone);
-  if (previous?.locked_until > now) throw new ApiError(429, 'Too many failed attempts. Please try again later.', 'OTP_LOCKED');
-  if (previous?.resend_after > now) throw new ApiError(429, 'Please wait before requesting another code.', 'OTP_COOLDOWN');
-  const windowStarted = !previous || now - previous.request_window_started >= OTP_RATE_WINDOW_MS ? now : previous.request_window_started;
-  const requestCount = windowStarted === now ? 1 : previous.request_count + 1;
+  const store = await getAuthStore();
+  const previous = await store.getPatientChallenge(phone);
+  if (Number(previous?.locked_until || 0) > now) throw new ApiError(429, 'Too many failed attempts. Please try again later.', 'OTP_LOCKED');
+  if (Number(previous?.resend_after || 0) > now) throw new ApiError(429, 'Please wait before requesting another code.', 'OTP_COOLDOWN');
+  const windowStarted = !previous || now - Number(previous.request_window_started || 0) >= OTP_RATE_WINDOW_MS ? now : Number(previous.request_window_started);
+  const requestCount = windowStarted === now ? 1 : Number(previous.request_count || 0) + 1;
   if (requestCount > OTP_RATE_MAX) throw new ApiError(429, 'Too many verification requests. Please try again later.', 'OTP_RATE_LIMITED');
 
   const expiresAt = now + OTP_TTL_MS;
-  sqliteDatabase.prepare(`INSERT INTO patient_auth_challenges
-    (phone, otp_hash, expires_at, attempts, resend_after, request_window_started, request_count, locked_until)
-    VALUES (?, ?, ?, 0, ?, ?, ?, 0)
-    ON CONFLICT(phone) DO UPDATE SET otp_hash=excluded.otp_hash, expires_at=excluded.expires_at,
-      attempts=0, resend_after=excluded.resend_after, request_window_started=excluded.request_window_started,
-      request_count=excluded.request_count, locked_until=0`)
-    .run(phone, digestOtp(phone, fixedOtp).toString('hex'), expiresAt, now + RESEND_COOLDOWN_MS, windowStarted, requestCount);
+  await store.upsertPatientChallenge({
+    phone,
+    otpHash: (await digestOtp(phone, fixedOtp)).toString('hex'),
+    expiresAt,
+    attempts: 0,
+    resendAfter: now + RESEND_COOLDOWN_MS,
+    windowStarted,
+    requestCount,
+    lockedUntil: 0,
+  });
 
   return {
     success: true,
@@ -110,9 +110,9 @@ export const requestPatientOtp = async (rawPhone) => {
   };
 };
 
-const createPatientSession = (phone) => {
-  const profile = findPatientProfile(phone);
-  if (isStaffPhone(phone)) throw new ApiError(403, 'Staff accounts must use their authorized staff portal.', 'PATIENT_ACCOUNT_UNAUTHORIZED');
+const createPatientSession = async (phone) => {
+  const profile = await findPatientProfile(phone);
+  if (await isStaffPhone(phone)) throw new ApiError(403, 'Staff accounts must use their authorized staff portal.', 'PATIENT_ACCOUNT_UNAUTHORIZED');
   const id = String(profile?.id || phone);
   const name = String(profile?.full_name || profile?.name || 'Patient');
   const email = profile?.email || null;
@@ -125,40 +125,54 @@ const createPatientSession = (phone) => {
     iss: 'zestmed-api', aud: 'zestmed-patient', sub: id, id, phone,
     name, ...(email ? { email } : {}), role: 'Patient', jti, iat: now, exp: expiresAt,
   };
-  sqliteDatabase.prepare(`INSERT INTO auth_sessions
-    (jti, token_hash, aud, user_id, phone, name, email, role, expires_at, revoked_at, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)`)
-    .run(jti, tokenHash, 'zestmed-patient', id, phone, name, email, 'Patient', expiresAt * 1000, now * 1000);
+  const store = await getAuthStore();
+  await store.insertSession({
+    jti,
+    tokenHash,
+    aud: 'zestmed-patient',
+    userId: id,
+    phone,
+    name,
+    email,
+    role: 'Patient',
+    expiresAt: expiresAt * 1000,
+    createdAt: now * 1000,
+  });
   return { token, user: claims, expiresAt: expiresAt * 1000 };
 };
 
-export const verifyPatientOtp = (rawPhone, rawCode) => {
+export const verifyPatientOtp = async (rawPhone, rawCode) => {
   const phone = normalizePhone(rawPhone);
   const code = String(rawCode || '').trim();
   if (!/^[6-9]\d{9}$/.test(phone) || !/^\d{6}$/.test(code)) throw new ApiError(400, 'Enter a valid mobile number and 6-digit code.', 'INVALID_OTP_INPUT');
 
   const fixedOtp = getConfiguredPatientTestOtp();
   const now = Date.now();
-  const challenge = sqliteDatabase.prepare('SELECT * FROM patient_auth_challenges WHERE phone = ?').get(phone);
-  if (challenge?.locked_until > now) throw new ApiError(429, 'Too many failed attempts. Please try again later.', 'OTP_LOCKED');
+  const store = await getAuthStore();
+  const challenge = await store.getPatientChallenge(phone);
+  if (Number(challenge?.locked_until || 0) > now) throw new ApiError(429, 'Too many failed attempts. Please try again later.', 'OTP_LOCKED');
 
-  if (challenge && challenge.expires_at <= now) {
-    sqliteDatabase.prepare('DELETE FROM patient_auth_challenges WHERE phone = ?').run(phone);
+  if (challenge && Number(challenge.expires_at) <= now) {
+    await store.deletePatientChallenge(phone);
     throw new ApiError(401, 'The verification session expired. Request a new code and try again.', 'OTP_INVALID_OR_EXPIRED');
   }
 
-  const supplied = digestOtp(phone, code);
-  const expected = digestOtp(phone, fixedOtp);
+  const [supplied, expected] = await Promise.all([digestOtp(phone, code), digestOtp(phone, fixedOtp)]);
   const valid = expected.length === supplied.length && timingSafeEqual(expected, supplied);
   if (!valid) {
-    const attempts = (challenge?.attempts || 0) + 1;
+    const attempts = Number(challenge?.attempts || 0) + 1;
     const lockedUntil = attempts >= OTP_MAX_ATTEMPTS ? now + OTP_LOCKOUT_MS : 0;
     const remaining = Math.max(0, OTP_MAX_ATTEMPTS - attempts);
-    sqliteDatabase.prepare(`INSERT INTO patient_auth_challenges
-      (phone, otp_hash, expires_at, attempts, resend_after, request_window_started, request_count, locked_until)
-      VALUES (?, ?, ?, ?, 0, ?, 1, ?)
-      ON CONFLICT(phone) DO UPDATE SET attempts=excluded.attempts, locked_until=excluded.locked_until`)
-      .run(phone, expected.toString('hex'), challenge?.expires_at || (now + OTP_TTL_MS), attempts, challenge?.request_window_started || now, lockedUntil);
+    await store.upsertPatientChallenge({
+      phone,
+      otpHash: expected.toString('hex'),
+      expiresAt: Number(challenge?.expires_at || (now + OTP_TTL_MS)),
+      attempts,
+      resendAfter: 0,
+      windowStarted: Number(challenge?.request_window_started || now),
+      requestCount: 1,
+      lockedUntil,
+    });
     throw new ApiError(
       lockedUntil ? 429 : 401,
       lockedUntil
@@ -169,13 +183,13 @@ export const verifyPatientOtp = (rawPhone, rawCode) => {
     );
   }
 
-  const profile = findPatientProfile(phone);
-  if (isStaffPhone(phone) || (profile && ['inactive', 'disabled', 'suspended', 'deleted'].includes(normalizeRole(profile.status)))) {
-    sqliteDatabase.prepare('DELETE FROM patient_auth_challenges WHERE phone = ?').run(phone);
+  const profile = await findPatientProfile(phone);
+  if (await isStaffPhone(phone) || (profile && ['inactive', 'disabled', 'suspended', 'deleted'].includes(normalizeRole(profile.status)))) {
+    await store.deletePatientChallenge(phone);
     throw new ApiError(403, 'Staff accounts must use their authorized staff portal.', 'PATIENT_ACCOUNT_UNAUTHORIZED');
   }
 
-  sqliteDatabase.prepare('DELETE FROM patient_auth_challenges WHERE phone = ?').run(phone);
+  await store.deletePatientChallenge(phone);
   const existingUser = profile ? {
     id: String(profile.id || profile.user_id || phone),
     name: String(profile.full_name || profile.name || 'Patient'),
@@ -187,19 +201,20 @@ export const verifyPatientOtp = (rawPhone, rawCode) => {
     avatar: profile.avatar || profile.image_url || '',
     role: 'Patient',
   } : null;
-  return { success: true, isNewUser: !profile, existingUser, ...createPatientSession(phone) };
+  return { success: true, isNewUser: !profile, existingUser, ...(await createPatientSession(phone)) };
 };
 
-export const verifyPatientAccessToken = (token) => {
+export const verifyPatientAccessToken = async (token) => {
   if (typeof token !== 'string' || !token.startsWith('zm_pat_') || token.length > 512) return null;
   try {
     const tokenHash = hashSessionToken(token);
-    const session = sqliteDatabase.prepare('SELECT * FROM auth_sessions WHERE token_hash = ?').get(tokenHash);
-    if (!session || session.revoked_at || session.expires_at <= Date.now()) return null;
+    const store = await getAuthStore();
+    const session = await store.findSessionByTokenHash(tokenHash, 'zestmed-patient');
+    if (!session || session.revoked_at || Number(session.expires_at) <= Date.now()) return null;
     if (session.aud !== 'zestmed-patient' || session.role !== 'Patient') return null;
     const phone = normalizePhone(session.phone);
     if (!session.user_id || !session.jti || !/^[6-9]\d{9}$/.test(phone)) return null;
-    if (isStaffPhone(phone)) return null;
+    if (await isStaffPhone(phone)) return null;
     return {
       iss: 'zestmed-api',
       aud: 'zestmed-patient',
@@ -218,7 +233,8 @@ export const verifyPatientAccessToken = (token) => {
   }
 };
 
-export const revokePatientSession = (jti) => {
-  if (jti) sqliteDatabase.prepare('UPDATE auth_sessions SET revoked_at = ? WHERE jti = ? AND role = ? AND revoked_at IS NULL')
-    .run(Date.now(), String(jti), 'Patient');
+export const revokePatientSession = async (jti) => {
+  if (!jti) return;
+  const store = await getAuthStore();
+  await store.revokeSessionByJti(String(jti), 'zestmed-patient', Date.now());
 };

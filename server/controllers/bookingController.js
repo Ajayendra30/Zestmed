@@ -47,7 +47,7 @@ const isCancellableStatus = (value) => {
   return /(pending|process|progress|confirm|schedule|book|accept|await|payment|placed)/i.test(status);
 };
 
-export const cancelPatientBooking = (req, res) => {
+export const cancelPatientBooking = async (req, res) => {
   const type = String(req.params.type || '').trim().toLowerCase();
   const target = cancellationTargets[type];
   const bookingId = String(req.params.id || '').trim();
@@ -56,10 +56,10 @@ export const cancelPatientBooking = (req, res) => {
 
   const phone = normalizedPhone(req.user?.phone || req.user?.contact);
   if (!phone) throw new ApiError(403, 'Your patient account is missing a verified phone number.', 'PATIENT_ID_REQUIRED');
-  const profiles = getModel('profiles').findAll(req.user);
+  const profiles = await getModel('profiles').findAll(req.user);
   const profile = profiles.find((item) => normalizedPhone(item.phone) === phone) || null;
   const model = getModel(target.table);
-  const booking = model.findBy(target.idColumn, bookingId, req.user);
+  const booking = await model.findBy(target.idColumn, bookingId, req.user);
   if (!booking || !isOwnedByPatient(booking, req.user, profile)) {
     throw new ApiError(404, 'This booking was not found for your patient account.', 'BOOKING_NOT_FOUND');
   }
@@ -72,13 +72,13 @@ export const cancelPatientBooking = (req, res) => {
     throw new ApiError(409, `This booking cannot be cancelled while its status is ${currentStatus || 'unavailable'}.`, 'BOOKING_NOT_CANCELLABLE');
   }
 
-  const updated = model.update([
+  const updated = await model.update([
     { column: target.idColumn, operator: 'eq', value: bookingId },
     { column: target.statusColumn, operator: 'eq', value: currentStatus },
   ], { [target.statusColumn]: 'Cancelled' }, req.user);
 
   if (!updated.length) {
-    const latest = model.findBy(target.idColumn, bookingId, req.user);
+    const latest = await model.findBy(target.idColumn, bookingId, req.user);
     if (latest && isOwnedByPatient(latest, req.user, profile) && /cancel/i.test(String(latest[target.statusColumn] || ''))) {
       return res.json({ success: true, alreadyCancelled: true, message: 'This booking is already cancelled.', booking: latest });
     }
@@ -88,43 +88,47 @@ export const cancelPatientBooking = (req, res) => {
   return res.json({ success: true, message: 'Booking cancelled successfully.', booking: updated[0] });
 };
 
-const bookingsForUser = (user) => {
-  const data = bookingTables.flatMap(([table, service]) => getModel(table)
-    .findAll(user, { orders: [{ column: 'created_at', ascending: false }] })
-    .filter((booking) => table !== 'orders' || (
-      !booking.is_checkout_container &&
-      !(Array.isArray(booking.items) && booking.items.length > 0 && getMedicineItems(booking.items).length === 0)
-    ))
-    .map((booking) => table === 'orders' && Array.isArray(booking.items)
-      ? (() => {
-          const items = getMedicineItems(booking.items);
-          return {
-            ...booking,
-            items,
-            subtotal: items.length === booking.items.length ? booking.subtotal : getItemSubtotal(items),
-            total_amount: items.length === booking.items.length
-              ? booking.total_amount
-              : getItemSubtotal(items) + Number(booking.delivery_fee || 0),
-          };
-        })()
-      : booking)
-    .map((booking) => ({ ...booking, service_type: service, serviceType: service })));
+const bookingsForUser = async (user) => {
+  const groups = await Promise.all(bookingTables.map(async ([table, service]) => {
+    const rows = await getModel(table).findAll(user, { orders: [{ column: 'created_at', ascending: false }] });
+    return rows
+      .filter((booking) => table !== 'orders' || (
+        !booking.is_checkout_container &&
+        !(Array.isArray(booking.items) && booking.items.length > 0 && getMedicineItems(booking.items).length === 0)
+      ))
+      .map((booking) => table === 'orders' && Array.isArray(booking.items)
+        ? (() => {
+            const items = getMedicineItems(booking.items);
+            return {
+              ...booking,
+              items,
+              subtotal: items.length === booking.items.length ? booking.subtotal : getItemSubtotal(items),
+              total_amount: items.length === booking.items.length
+                ? booking.total_amount
+                : getItemSubtotal(items) + Number(booking.delivery_fee || 0),
+            };
+          })()
+        : booking)
+      .map((booking) => ({ ...booking, service_type: service, serviceType: service }));
+  }));
+  const data = groups.flat();
   data.sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
   return data;
 };
 
-export const listBookings = (req, res) => {
-  const data = bookingsForUser(req.user);
+export const listBookings = async (req, res) => {
+  const data = await bookingsForUser(req.user);
   res.json({ success: true, count: data.length, data });
 };
 
-export const listUserBookings = (req, res) => {
-  const bookings = bookingsForUser(req.user);
+export const listUserBookings = async (req, res) => {
+  const bookings = await bookingsForUser(req.user);
   res.json({ success: true, count: bookings.length, bookings });
 };
 
-export const listUserOrders = (req, res) => {
-  const orders = getModel('orders').findAll(req.user, { orders: [{ column: 'created_at', ascending: false }] })
+export const listUserOrders = async (req, res) => {
+  const orderRows = await getModel('orders').findAll(req.user, { orders: [{ column: 'created_at', ascending: false }] });
+  const orders = orderRows
     .filter((order) => !order.is_checkout_container &&
       !(Array.isArray(order.items) && order.items.length > 0 && getMedicineItems(order.items).length === 0))
     .map((order) => {
@@ -171,7 +175,7 @@ export const createWellnessBooking = async (req, res) => {
   res.status(201).json({ success: true, bookingId: booking.booking_number, booking });
 };
 
-export const reviewLabBooking = (req, res) => {
+export const reviewLabBooking = async (req, res) => {
   const type = String(req.params.type || '').toLowerCase();
   const target = type === 'wellness'
     ? { table: 'wellness_bookings', label: 'Wellness Package', linkType: 'wellness' }
@@ -185,7 +189,7 @@ export const reviewLabBooking = (req, res) => {
   if (!['approve', 'reject'].includes(decision)) throw new ApiError(400, 'Choose approve or reject.', 'INVALID_REVIEW_DECISION');
 
   const model = getModel(target.table);
-  const booking = model.findBy('booking_number', bookingId, req.user);
+  const booking = await model.findBy('booking_number', bookingId, req.user);
   if (!booking) throw new ApiError(404, 'Booking was not found.', 'BOOKING_NOT_FOUND');
   if (String(booking.status || '').trim().toLowerCase() !== 'pending approval') {
     throw new ApiError(409, `This booking has already been reviewed (current status: ${booking.status || 'unknown'}).`, 'BOOKING_ALREADY_REVIEWED');
@@ -193,7 +197,7 @@ export const reviewLabBooking = (req, res) => {
 
   const status = decision === 'approve' ? 'Approved' : 'Rejected';
   const reviewedAt = new Date().toISOString();
-  const updatedRows = model.update([
+  const updatedRows = await model.update([
     { column: 'booking_number', operator: 'eq', value: bookingId },
     { column: 'status', operator: 'eq', value: booking.status },
   ], {
@@ -217,7 +221,7 @@ export const reviewLabBooking = (req, res) => {
     const notifiedPhone = normalizedPhone(updated.phone || updated.patient_phone || updated.patientPhone);
     if (!notifiedPhone) throw new Error('Booking has no patient phone number for notification delivery.');
     const approved = decision === 'approve';
-    patientNotification = getModel('notifications').create({
+    patientNotification = await getModel('notifications').create({
       id: makeId('booking-review'),
       sender: 'ZESTMED Laboratory',
       actionText: `${target.label} ${approved ? 'Approved' : 'Rejected'}`,

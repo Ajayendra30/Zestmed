@@ -1,16 +1,16 @@
 import {
   authoriseStoragePath,
-  createStorageToken,
-  deleteStorageFiles,
-  executeSqliteQuery,
-  readStorageFile,
-  saveStorageFile,
-} from '../sqliteStore.js';
+  createSignedStorageToken,
+  deleteFilesFromStorage,
+  executeDatabaseQuery,
+  readFileFromStorage,
+  saveFileToStorage,
+} from '../dataStore.js';
 import { ApiError } from '../utils/apiError.js';
 
-export const queryDatabase = (req, res, next) => {
+export const queryDatabase = async (req, res, next) => {
   try {
-    const result = executeSqliteQuery(req.body || {}, req.user);
+    const result = await executeDatabaseQuery(req.body || {}, req.user);
     if (result.error) {
       const statusCode = result.error.code === 'AUTHENTICATION_REQUIRED' ? 401
         : result.error.code === 'FORBIDDEN' ? 403
@@ -23,27 +23,27 @@ export const queryDatabase = (req, res, next) => {
   }
 };
 
-export const uploadStorageFile = (req, res) => {
-  const data = saveStorageFile(req.body || {}, req.user);
+export const uploadStorageFile = async (req, res) => {
+  const data = await saveFileToStorage(req.body || {}, req.user);
   res.status(201).json({ success: true, data });
 };
 
-export const signStorageFile = (req, res) => {
+export const signStorageFile = async (req, res) => {
   if (!req.user) throw new ApiError(401, 'Sign in before requesting a file link.', 'AUTHENTICATION_REQUIRED');
   const { bucket, path, expiresIn = 3600 } = req.body || {};
   const scopedPath = authoriseStoragePath(bucket, path, req.user);
-  const token = createStorageToken(bucket, scopedPath);
+  const token = await createSignedStorageToken(bucket, scopedPath);
   const params = new URLSearchParams({ bucket, path: scopedPath, token, expires: String(Math.floor(Date.now() / 1000) + Number(expiresIn || 3600)) });
   res.json({ success: true, data: { signedUrl: `/api/storage/file?${params.toString()}`, path: scopedPath, expiresIn } });
 };
 
-export const removeStorageFiles = (req, res) => {
-  const data = deleteStorageFiles(req.body || {}, req.user);
+export const removeStorageFiles = async (req, res) => {
+  const data = await deleteFilesFromStorage(req.body || {}, req.user);
   res.json({ success: true, data });
 };
 
-export const getStorageFile = (req, res) => {
-  const file = readStorageFile({ bucket: req.query.bucket, path: req.query.path, token: req.query.token });
+export const getStorageFile = async (req, res) => {
+  const file = await readFileFromStorage({ bucket: req.query.bucket, path: req.query.path, token: req.query.token });
   res.type(file.contentType);
   const privateReport = (req.query.bucket === 'lab-tests' && String(req.query.path || '').startsWith('reports/')) ||
     (req.query.bucket === 'medicines' && String(req.query.path || '').startsWith('lab-tests/reports/'));

@@ -3,8 +3,8 @@ import { ApiError } from '../utils/apiError.js';
 
 const medicines = getModel('medicines');
 
-export const listInventory = (req, res) => {
-  const data = medicines.findAll(req.user, {
+export const listInventory = async (req, res) => {
+  const data = await medicines.findAll(req.user, {
     filters: req.query.category ? [{ column: 'category', operator: 'eq', value: req.query.category }] : [],
     orders: [{ column: 'name', ascending: true }],
     limit: Math.min(1000, Math.max(1, Number(req.query.limit) || 500)),
@@ -12,10 +12,12 @@ export const listInventory = (req, res) => {
   res.json({ success: true, count: data.length, data });
 };
 
-export const adjustInventory = (req, res) => {
+export const adjustInventory = async (req, res) => {
   const body = req.body || {};
   const id = req.params.id;
-  const item = medicines.findBy('id', id, req.user) || medicines.findBy('medicine_code', id, req.user) || medicines.findBy('sku', id, req.user);
+  const item = (await medicines.findBy('id', id, req.user))
+    || (await medicines.findBy('medicine_code', id, req.user))
+    || (await medicines.findBy('sku', id, req.user));
   if (!item) throw new ApiError(404, 'Inventory item was not found.', 'NOT_FOUND');
   const changes = {};
   for (const field of ['stock_quantity', 'stock', 'quantity', 'availability', 'is_active']) {
@@ -23,6 +25,6 @@ export const adjustInventory = (req, res) => {
   }
   if (!Object.keys(changes).length) throw new ApiError(400, 'Provide an inventory quantity or availability field.', 'INVALID_INVENTORY_UPDATE');
   changes.updated_at = new Date().toISOString();
-  const updated = medicines.update([{ column: 'id', operator: 'eq', value: item.id }], changes, req.user)[0];
+  const [updated] = await medicines.update([{ column: 'id', operator: 'eq', value: item.id }], changes, req.user);
   res.json({ success: true, data: updated });
 };

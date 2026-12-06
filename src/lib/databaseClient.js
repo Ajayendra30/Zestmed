@@ -77,7 +77,14 @@ export const buildSessionToken = (targetUrl = '') => {
     if (isStaffPortalPath()) {
       return staffToken || '';
     }
-    return patientToken || encodeLegacyUserClaim() || staffToken || '';
+    if (patientToken) return patientToken;
+    const legacyUser = (() => {
+      try { return JSON.parse(sessionStorage.getItem('zestmed_user') || 'null'); } catch { return null; }
+    })();
+    if (staffToken && (!legacyUser || /admin|lab/i.test(String(legacyUser.role || '')))) {
+      return staffToken;
+    }
+    return encodeLegacyUserClaim() || staffToken || '';
   } catch {
     return '';
   }

@@ -542,6 +542,7 @@ export const executeSqliteQuery = (spec, user = null, { trusted = false } = {}) 
   }
 };
 
+export const getSqliteStorageSigningSecret = () => storageSigningSecret;
 export const createStorageToken = (bucket, path) => createHmac('sha256', storageSigningSecret).update(`${bucket}:${path}`).digest('hex');
 
 export const verifyStorageToken = (bucket, path, token) => {
