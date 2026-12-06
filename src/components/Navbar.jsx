@@ -725,7 +725,7 @@ export default function Navbar({
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden bg-white border-b border-slate-200 px-4 sm:px-6 py-4 space-y-4 shadow-xl max-h-[calc(100vh-64px)] overflow-y-auto overscroll-contain">
+          <div className="lg:hidden bg-white border-b border-slate-200 px-4 sm:px-6 pt-4 pb-20 space-y-4 shadow-xl max-h-[calc(100dvh-104px)] overflow-y-auto overscroll-contain">
             {/* User Profile / Auth Action Card in Mobile Menu */}
             {isLoggedIn ? (
               <div className="p-3.5 rounded-2xl bg-teal-50/70 border border-teal-100 flex items-center justify-between gap-3">
