@@ -3,13 +3,16 @@ import { Link, useLocation as useRouterLocation, useNavigate } from 'react-route
 import { useCart } from '../context/CartContext';
 import { useLocation } from '../context/LocationContext';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
+import NotificationPopover from './NotificationPopover';
 import { 
   ShoppingBag, ShoppingCart, MapPin, User, Search, Menu, X, 
-  ChevronDown, PhoneCall, LogOut, ShieldCheck,
+  ChevronDown, ChevronRight, PhoneCall, LogOut, ShieldCheck,
   LayoutDashboard, Activity, FileText, Layers, Syringe, ShieldAlert,
   Truck, ArrowRight, Pill, Heart, Award, Clock, Tag, Gift,
   FileCheck2, Baby, Stethoscope, Droplet, Apple, ShieldPlus,
-  FlaskConical
+  FlaskConical, Bell, ClipboardList, Mail, MessageCircle,
+  Moon, Monitor, Sun, Plus
 } from 'lucide-react';
 import { getRegisteredPatient, normalizePhone } from '../utils/patientRegistry';
 
@@ -24,6 +27,7 @@ export default function Navbar({
   const { totalItemsCount, openCart } = useCart();
   const { currentLocation, openLocationModal } = useLocation();
   const { user, isLoggedIn, openAuth, logout } = useAuth();
+  const { theme, setTheme } = useTheme();
   const routerLocation = useRouterLocation();
   const navigate = useNavigate();
 
@@ -90,6 +94,7 @@ export default function Navbar({
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+  const [notificationSettingsOpen, setNotificationSettingsOpen] = useState(false);
 
   // Mega menu state
   const [medicinesMegaOpen, setMedicinesMegaOpen] = useState(false);
@@ -653,55 +658,192 @@ export default function Navbar({
                     <ChevronDown className={`w-3.5 h-3.5 text-slate-500 transition-transform duration-200 ${userDropdownOpen ? 'rotate-180' : ''}`} />
                   </button>
 
-                  {/* Clearly Visible Dropdown Box with 3 Required Options */}
+                  {/* Redesigned Premium Account Dropdown Menu */}
                   {userDropdownOpen && (
-                    <div 
-                      className="absolute right-0 top-full mt-2 w-64 sm:w-72 max-w-[calc(100vw-24px)] bg-white rounded-2xl shadow-2xl border border-slate-200/90 py-2 z-[100] animate-scale-up"
+                    <div
+                      className="fixed left-3 right-3 top-16 sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 w-auto sm:w-[320px] max-h-[calc(100dvh-80px)] sm:max-h-[calc(100vh-90px)] overflow-y-auto overscroll-contain bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200/90 dark:border-slate-700/80 z-[100] animate-scale-up"
                     >
-                      {/* User Info Header */}
-                      <div className="px-4 py-2.5 border-b border-slate-100 bg-slate-50/70 rounded-t-2xl">
-                        <p className="text-sm font-bold text-slate-900 truncate">{displayName}</p>
-                        <p className="text-xs text-slate-500 font-mono truncate mt-0.5">{displayMobile || 'Mobile not provided'}</p>
+                      {/* Top Branded Header Wave */}
+                      <div className="relative overflow-hidden px-4 pt-3 pb-2.5 bg-gradient-to-r from-white via-teal-50/50 to-emerald-100/70 dark:from-slate-900 dark:via-slate-800/80 dark:to-teal-950/60 border-b border-slate-100 dark:border-slate-800">
+                        <img
+                          src="/logo.png"
+                          alt="Zestmed Diagnostics & Polyclinic"
+                          className="h-7 w-auto object-contain relative z-10"
+                        />
+                        <Plus className="w-8 h-8 text-teal-400/30 dark:text-teal-500/20 absolute right-3 top-1.5 pointer-events-none" />
+                        <Plus className="w-4 h-4 text-teal-400/25 dark:text-teal-500/20 absolute right-12 bottom-1.5 pointer-events-none" />
                       </div>
 
-                      {/* 3 Required Dropdown Options */}
-                      <div className="p-1.5 space-y-0.5">
-                        {/* 1. Patient Dashboard */}
-                        <Link
-                          to="/patient-dashboard"
-                          onClick={() => setUserDropdownOpen(false)}
-                          className="flex items-center gap-3 px-3.5 py-2.5 text-sm text-slate-800 hover:text-[#008F83] hover:bg-teal-50/70 rounded-xl transition font-medium group cursor-pointer"
-                        >
-                          <LayoutDashboard className="w-4 h-4 text-[#008F83] shrink-0" />
-                          <span className="font-semibold text-slate-800 group-hover:text-[#008F83]">Patient Dashboard</span>
-                        </Link>
+                      {/* 1. Profile Section */}
+                      <div className="px-4 py-3.5 flex items-center gap-3.5 border-b border-slate-100 dark:border-slate-800">
+                        <div className="w-12 h-12 rounded-full bg-[#008F83] text-white flex items-center justify-center font-bold text-base shrink-0 ring-2 ring-[#008F83]/30 shadow-xs overflow-hidden">
+                          {avatarUrl && !avatarLoadFailed ? (
+                            <img
+                              src={avatarUrl}
+                              alt={displayName}
+                              onError={() => setAvatarLoadFailed(true)}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            displayInitial
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{displayName}</p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400 font-mono truncate mt-0.5">
+                            {displayMobile || 'Mobile not provided'}
+                          </p>
+                          <span className="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950/70 text-[#008F83] dark:text-teal-300 text-[11px] font-semibold border border-teal-200/60 dark:border-teal-800/60">
+                            <User className="w-3 h-3" />
+                            <span>{user?.role || 'Patient'}</span>
+                          </span>
+                        </div>
+                      </div>
 
-                        {/* 2. Switch Account */}
+                      {/* 2. Appearance Settings */}
+                      <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 space-y-2">
+                        <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-200">
+                          <Moon className="w-4 h-4 text-[#008F83]" />
+                          <span>Appearance</span>
+                        </div>
+                        <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70">
+                          {[
+                            { id: 'light', label: 'Light', Icon: Sun },
+                            { id: 'dark', label: 'Dark', Icon: Moon },
+                            { id: 'system', label: 'System', Icon: Monitor },
+                          ].map(({ id, label, Icon }) => {
+                            const active = theme === id;
+                            return (
+                              <button
+                                key={id}
+                                type="button"
+                                onClick={() => setTheme(id)}
+                                className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                                  active
+                                    ? 'bg-[#008F83] text-white shadow-xs'
+                                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                                }`}
+                              >
+                                <Icon className="w-3.5 h-3.5 shrink-0" />
+                                <span>{label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* 3. Account Navigation */}
+                      <div className="p-2 space-y-0.5">
                         <button
                           type="button"
                           onClick={() => {
                             setUserDropdownOpen(false);
-                            openAuth('login');
+                            setNotificationSettingsOpen(true);
                           }}
-                          className="w-full flex items-center gap-3 px-3.5 py-2.5 text-sm text-slate-800 hover:text-[#008F83] hover:bg-teal-50/70 rounded-xl transition font-medium group text-left cursor-pointer"
+                          className="w-full flex items-center justify-between px-3 py-2 text-sm text-slate-800 dark:text-slate-200 hover:text-[#008F83] hover:bg-teal-50/70 dark:hover:bg-slate-800 rounded-xl transition font-semibold cursor-pointer group"
                         >
-                          <User className="w-4 h-4 text-[#008F83] shrink-0" />
-                          <span className="font-semibold text-slate-800 group-hover:text-[#008F83]">Switch Account</span>
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            <Bell className="w-4 h-4 text-[#008F83] shrink-0" />
+                            <span className="truncate">Notification Settings</span>
+                          </span>
+                          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#008F83] shrink-0" />
                         </button>
 
-                        <div className="border-t border-slate-100 my-1" />
+                        <Link
+                          to="/patient-dashboard"
+                          onClick={() => setUserDropdownOpen(false)}
+                          className="flex items-center justify-between px-3 py-2 text-sm text-slate-800 dark:text-slate-200 hover:text-[#008F83] hover:bg-teal-50/70 dark:hover:bg-slate-800 rounded-xl transition font-semibold cursor-pointer group"
+                        >
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            <LayoutDashboard className="w-4 h-4 text-[#008F83] shrink-0" />
+                            <span className="truncate">Patient Dashboard</span>
+                          </span>
+                          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#008F83] shrink-0" />
+                        </Link>
+                      </div>
 
-                        {/* 3. Logout */}
+                      {/* Zestmed Services Section */}
+                      <div className="px-2 pb-2 space-y-0.5">
+                        <div className="px-3 py-1 rounded-lg bg-teal-50/90 dark:bg-teal-950/50 text-[#008F83] dark:text-teal-300 text-xs font-bold">
+                          Zestmed Services
+                        </div>
+
+                        <Link
+                          to="/patient-dashboard/bookings"
+                          onClick={() => setUserDropdownOpen(false)}
+                          className="flex items-center justify-between px-3 py-2 text-sm text-slate-800 dark:text-slate-200 hover:text-[#008F83] hover:bg-teal-50/70 dark:hover:bg-slate-800 rounded-xl transition font-semibold cursor-pointer group"
+                        >
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            <ClipboardList className="w-4 h-4 text-[#008F83] shrink-0" />
+                            <span className="truncate">My Bookings</span>
+                          </span>
+                          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#008F83] shrink-0" />
+                        </Link>
+
+                        <Link
+                          to="/patient-dashboard/prescription"
+                          onClick={() => setUserDropdownOpen(false)}
+                          className="flex items-center justify-between px-3 py-2 text-sm text-slate-800 dark:text-slate-200 hover:text-[#008F83] hover:bg-teal-50/70 dark:hover:bg-slate-800 rounded-xl transition font-semibold cursor-pointer group"
+                        >
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            <FileText className="w-4 h-4 text-[#008F83] shrink-0" />
+                            <span className="truncate">My Prescriptions</span>
+                          </span>
+                          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#008F83] shrink-0" />
+                        </Link>
+
+                        <Link
+                          to="/patient-dashboard/records"
+                          onClick={() => setUserDropdownOpen(false)}
+                          className="flex items-center justify-between px-3 py-2 text-sm text-slate-800 dark:text-slate-200 hover:text-[#008F83] hover:bg-teal-50/70 dark:hover:bg-slate-800 rounded-xl transition font-semibold cursor-pointer group"
+                        >
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            <Heart className="w-4 h-4 text-[#008F83] shrink-0" />
+                            <span className="truncate">My Health Records</span>
+                          </span>
+                          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#008F83] shrink-0" />
+                        </Link>
+                      </div>
+
+                      {/* 4. Support Section */}
+                      <div className="px-2 pb-2 space-y-0.5">
+                        <div className="px-3 py-1 rounded-lg bg-teal-50/90 dark:bg-teal-950/50 text-[#008F83] dark:text-teal-300 text-xs font-bold">
+                          Support
+                        </div>
+
+                        <a
+                          href="mailto:support@zestmed.com"
+                          onClick={() => setUserDropdownOpen(false)}
+                          className="flex items-center gap-2.5 px-3 py-2 text-sm text-slate-700 dark:text-slate-200 hover:text-[#008F83] hover:bg-teal-50/70 dark:hover:bg-slate-800 rounded-xl transition font-medium"
+                        >
+                          <Mail className="w-4 h-4 text-[#008F83] shrink-0" />
+                          <span className="truncate">support@zestmed.com</span>
+                        </a>
+
+                        <a
+                          href="https://wa.me/919279125091?text=Hi%20ZESTMED%2C%20I%20need%20support%20with%20my%20account."
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => setUserDropdownOpen(false)}
+                          className="flex items-center gap-2.5 px-3 py-2 text-sm text-slate-700 dark:text-slate-200 hover:text-[#008F83] hover:bg-teal-50/70 dark:hover:bg-slate-800 rounded-xl transition font-medium"
+                        >
+                          <MessageCircle className="w-4 h-4 text-[#25D366] shrink-0" />
+                          <span className="truncate">WhatsApp +91 92791 25091</span>
+                        </a>
+                      </div>
+
+                      {/* 5. Log Out */}
+                      <div className="p-2 pt-1 border-t border-slate-100 dark:border-slate-800">
                         <button
                           type="button"
                           onClick={() => {
                             setUserDropdownOpen(false);
                             logout();
                           }}
-                          className="w-full flex items-center gap-3 px-3.5 py-2.5 text-sm text-rose-600 hover:bg-rose-50 rounded-xl transition text-left font-semibold cursor-pointer group"
+                          className="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-sm text-rose-600 dark:text-rose-400 bg-rose-50/90 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-950/70 rounded-xl transition text-left font-bold cursor-pointer"
                         >
-                          <LogOut className="w-4 h-4 text-rose-600 shrink-0" />
-                          <span className="font-semibold text-rose-600">Logout</span>
+                          <LogOut className="w-4 h-4 shrink-0" />
+                          <span>Log Out</span>
                         </button>
                       </div>
                     </div>
@@ -874,6 +1016,23 @@ export default function Navbar({
           </div>
         )}
       </header>
+
+      {/* Notification Settings Modal triggered from Account Dropdown */}
+      {notificationSettingsOpen && (
+        <div
+          className="fixed inset-0 z-[110] flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-xs"
+          onClick={() => setNotificationSettingsOpen(false)}
+        >
+          <div className="w-full max-w-lg" onClick={(e) => e.stopPropagation()}>
+            <NotificationPopover
+              isOpen={notificationSettingsOpen}
+              inline
+              initialView="settings"
+              onClose={() => setNotificationSettingsOpen(false)}
+            />
+          </div>
+        </div>
+      )}
     </>
   );
 }

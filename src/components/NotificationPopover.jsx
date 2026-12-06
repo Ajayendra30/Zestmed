@@ -94,14 +94,21 @@ const DEFAULT_NOTIFICATION_SETTINGS = {
 export default function NotificationPopover({
   isOpen = true,
   inline = false,
+  initialView = 'list',
   onClose = () => {},
   notifications = DEFAULT_NOTIFICATIONS,
   onNotificationClick,
   onMarkAllAsRead
 }) {
   const { addToast } = useToast();
-  const [view, setView] = useState('list'); // 'list' | 'settings'
+  const [view, setView] = useState(initialView); // 'list' | 'settings'
   const popoverRef = useRef(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      setView(initialView);
+    }
+  }, [isOpen, initialView]);
 
   // Track read notification IDs in localStorage for instant 1-click read state
   const [readIds, setReadIds] = useState(() => {
