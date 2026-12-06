@@ -8,6 +8,7 @@ import { isLabTestOrPackage, isWellnessPackage } from '../utils/itemClassificati
 import { enforceAuth } from '../utils/authGuard';
 import { recordAndPlayNotification } from '../utils/notificationSound';
 import { FIXED_DELIVERY_CHARGE, roundCurrency } from '../utils/cartPricing';
+import { formatSavedAddress, getPreferredPatientAddress } from '../utils/patientAddresses';
 import {
   X, Trash2, Plus, Minus, ShoppingBag, ShieldCheck,
   FileText, ArrowRight, CheckCircle2, AlertTriangle, Truck, Lock
@@ -89,7 +90,7 @@ export default function CartDrawer() {
         time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
         status: 'Confirmed',
         hub: 'Dispur Express Delivery Hub, Guwahati',
-        deliveryAddress: user?.address || 'Guwahati Central Delivery Hub, Assam',
+        deliveryAddress: user?.address || formatSavedAddress(getPreferredPatientAddress(user)) || 'Guwahati Central Delivery Hub, Assam',
         paymentMethod: isOfflinePayment ? 'Cash on Delivery' : `Razorpay (${paymentData?.method || 'UPI'} - Verified)`,
         paymentStatus: isOfflinePayment ? 'Pending (Pay on Delivery)' : 'Paid (Online / Razorpay Verified)',
         paymentId: paymentData?.paymentId,
@@ -175,7 +176,7 @@ export default function CartDrawer() {
             price: item.price || 0,
             totalAmount: (item.price || 0) * (item.quantity || 1),
             specimen: isPkg ? 'Blood & Serum Sample (Fasting)' : (item.specimen || 'Blood / Serum Sample (NABL Barcoded)'),
-            collectionAddress: user?.address || '',
+            collectionAddress: user?.address || formatSavedAddress(getPreferredPatientAddress(user)) || '',
             parametersSummary: item.includes || `${item.name} - Sample Collection Booked`,
             createdAt: new Date().toISOString()
           };
@@ -514,7 +515,7 @@ export default function CartDrawer() {
           order_number: checkoutOrderRef.current,
           patientName: user?.name || 'Patient',
           phone: user?.phone || user?.contact || '',
-          deliveryAddress: user?.address || '',
+          deliveryAddress: user?.address || formatSavedAddress(getPreferredPatientAddress(user)) || '',
           subtotal,
           delivery_fee: deliveryCharge,
           total_amount: grandTotal,

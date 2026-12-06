@@ -7,6 +7,7 @@ import { useToast } from '../context/ToastContext';
 import { placeMedicineOrder } from '../services/databaseService';
 import { recordAndPlayNotification } from '../utils/notificationSound';
 import { calculateBuyNowPricing } from '../utils/cartPricing';
+import { getPatientAddresses, getPreferredPatientAddress } from '../utils/patientAddresses';
 import RazorpayCheckoutModal from './RazorpayCheckoutModal';
 
 const getInitialPatientName = (user) => {
@@ -22,25 +23,61 @@ export default function MedicineBuyNowModal({ item, onClose }) {
   const { currentLocation } = useLocation();
   const { addToast } = useToast();
 
+  const savedAddresses = getPatientAddresses(user);
+  const preferredSavedAddress = getPreferredPatientAddress(user);
+
+  const resolveCityOption = (cityName) => {
+    const target = String(cityName || '').trim().toLowerCase();
+    const match = DEFAULT_LOCATIONS.find((loc) =>
+      loc.city.toLowerCase() === target || loc.city.toLowerCase().includes(target) || target.includes(loc.city.toLowerCase().split(' ')[0])
+    );
+    return match?.city || currentLocation?.city || DEFAULT_LOCATIONS[0].city;
+  };
+
   const [qty, setQty] = useState(() => Math.max(1, Number(item?.quantity) || 1));
-  const [patientName, setPatientName] = useState(() => getInitialPatientName(user));
-  const [contactNumber, setContactNumber] = useState(() => extractMobile10(user?.phone || user?.contact));
-  const [district, setDistrict] = useState(() => currentLocation?.city || DEFAULT_LOCATIONS[0].city);
-  const [pincode, setPincode] = useState(() => currentLocation?.pincode || DEFAULT_LOCATIONS[0].pincode);
-  const [address, setAddress] = useState(() => user?.address || '');
+  const [selectedAddressId, setSelectedAddressId] = useState(() => preferredSavedAddress?.id || '');
+  const [patientName, setPatientName] = useState(() =>
+    preferredSavedAddress?.recipientName || preferredSavedAddress?.recipient_name || getInitialPatientName(user)
+  );
+  const [contactNumber, setContactNumber] = useState(() =>
+    extractMobile10(preferredSavedAddress?.phone) || extractMobile10(user?.phone || user?.contact)
+  );
+  const [district, setDistrict] = useState(() =>
+    preferredSavedAddress?.city ? resolveCityOption(preferredSavedAddress.city) : (currentLocation?.city || DEFAULT_LOCATIONS[0].city)
+  );
+  const [pincode, setPincode] = useState(() =>
+    preferredSavedAddress?.pincode || currentLocation?.pincode || DEFAULT_LOCATIONS[0].pincode
+  );
+  const [address, setAddress] = useState(() =>
+    preferredSavedAddress?.street || preferredSavedAddress?.addressLine || preferredSavedAddress?.address || user?.address || ''
+  );
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [isOrderConfirmed, setIsOrderConfirmed] = useState(false);
   const [confirmedOrderId, setConfirmedOrderId] = useState('');
   const orderRef = useRef('');
   const paymentHandledRef = useRef(false);
 
+  const applySavedAddress = (savedAddr) => {
+    if (!savedAddr) return;
+    setSelectedAddressId(savedAddr.id || '');
+    const savedName = savedAddr.recipientName || savedAddr.recipient_name;
+    if (savedName) setPatientName(savedName);
+    const savedPhone = extractMobile10(savedAddr.phone);
+    if (savedPhone) setContactNumber(savedPhone);
+    if (savedAddr.city || savedAddr.district) setDistrict(resolveCityOption(savedAddr.city || savedAddr.district));
+    if (savedAddr.pincode) setPincode(String(savedAddr.pincode).replace(/\D/g, '').slice(0, 6));
+    setAddress(savedAddr.street || savedAddr.addressLine || savedAddr.address || '');
+  };
+
   useEffect(() => {
+    const preferred = getPreferredPatientAddress(user);
     setQty(Math.max(1, Number(item?.quantity) || 1));
-    setPatientName(getInitialPatientName(user));
-    setContactNumber(extractMobile10(user?.phone || user?.contact));
-    setDistrict(currentLocation?.city || DEFAULT_LOCATIONS[0].city);
-    setPincode(currentLocation?.pincode || DEFAULT_LOCATIONS[0].pincode);
-    setAddress(user?.address || '');
+    setSelectedAddressId(preferred?.id || '');
+    setPatientName(preferred?.recipientName || preferred?.recipient_name || getInitialPatientName(user));
+    setContactNumber(extractMobile10(preferred?.phone) || extractMobile10(user?.phone || user?.contact));
+    setDistrict(preferred?.city ? resolveCityOption(preferred.city) : (currentLocation?.city || DEFAULT_LOCATIONS[0].city));
+    setPincode(preferred?.pincode || currentLocation?.pincode || DEFAULT_LOCATIONS[0].pincode);
+    setAddress(preferred?.street || preferred?.addressLine || preferred?.address || user?.address || '');
     setIsCheckoutOpen(false);
     setIsOrderConfirmed(false);
     setConfirmedOrderId('');
@@ -312,9 +349,29 @@ export default function MedicineBuyNowModal({ item, onClose }) {
 
                 {/* Delivery Details & Assam Address */}
                 <div className="rounded-2xl border border-slate-200/90 p-3.5 space-y-2.5 text-xs">
-                  <div className="flex items-center gap-1.5 font-extrabold text-[#0B1E3F]">
-                    <MapPin className="w-3.5 h-3.5 text-[#007A64]" />
-                    <span>Delivery Details & Address</span>
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-1.5 font-extrabold text-[#0B1E3F]">
+                      <MapPin className="w-3.5 h-3.5 text-[#007A64]" />
+                      <span>Delivery Details & Address</span>
+                    </div>
+                    {savedAddresses.length > 0 && (
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {savedAddresses.map((savedAddr) => (
+                          <button
+                            key={savedAddr.id || savedAddr.label}
+                            type="button"
+                            onClick={() => applySavedAddress(savedAddr)}
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold border transition cursor-pointer ${
+                              selectedAddressId === savedAddr.id
+                                ? 'bg-teal-50 border-[#007A64] text-[#007A64]'
+                                : 'bg-slate-50 border-slate-200 text-slate-600 hover:border-[#007A64]/50'
+                            }`}
+                          >
+                            {savedAddr.label || 'Saved'}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">

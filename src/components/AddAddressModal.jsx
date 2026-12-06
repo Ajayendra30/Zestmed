@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { X, MapPin, Building, ShieldCheck } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
+import { useAuth } from '../context/AuthContext';
 import { ASSAM_DISTRICTS } from '../context/LocationContext';
 import { ASSAM_DELIVERY_CITIES, resolveAssamCitySelection } from '../utils/assamDeliveryCities';
 
@@ -18,12 +19,20 @@ const DEFAULT_ADDRESS_FORM = {
 
 export default function AddAddressModal({ isOpen = true, onClose, onAddAddress, initialAddress = null }) {
   const { addToast } = useToast();
+  const { user } = useAuth();
   const [formData, setFormData] = useState(DEFAULT_ADDRESS_FORM);
 
   useEffect(() => {
     if (!isOpen) return;
     if (!initialAddress) {
-      setFormData(DEFAULT_ADDRESS_FORM);
+      const rawName = String(user?.full_name || user?.name || '').trim();
+      const defaultName = rawName && !['Verified Patient', 'Patient'].includes(rawName) ? rawName : '';
+      const defaultPhone = String(user?.phone || user?.contact || '').replace(/\D/g, '').slice(-10);
+      setFormData({
+        ...DEFAULT_ADDRESS_FORM,
+        recipientName: defaultName,
+        phone: defaultPhone,
+      });
       return;
     }
     const resolvedCity = resolveAssamCitySelection(initialAddress.city || 'Guwahati', ASSAM_DISTRICTS, initialAddress.pincode || '781001');
@@ -92,9 +101,9 @@ export default function AddAddressModal({ isOpen = true, onClose, onAddAddress, 
       />
 
       {/* Modal Dialog */}
-      <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-modal border border-slate-200 overflow-hidden z-10 my-8">
+      <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-modal border border-slate-200 overflow-hidden z-10 max-h-[90dvh] flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 bg-primary text-white">
+        <div className="flex items-center justify-between px-5 sm:px-6 py-4 bg-primary text-white shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-white/20 text-white flex items-center justify-center">
               <MapPin className="w-4 h-4" />
@@ -114,7 +123,7 @@ export default function AddAddressModal({ isOpen = true, onClose, onAddAddress, 
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
+        <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4 text-xs overflow-y-auto flex-1 overscroll-contain">
           <div className="flex gap-2">
             {['Home', 'Office', 'Parents / Other'].map((type) => (
               <button
@@ -132,7 +141,7 @@ export default function AddAddressModal({ isOpen = true, onClose, onAddAddress, 
             ))}
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-slate-700 font-bold mb-1">Contact Person Name *</label>
               <input
@@ -171,7 +180,7 @@ export default function AddAddressModal({ isOpen = true, onClose, onAddAddress, 
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-slate-700 font-bold mb-1">Assam District / City *</label>
               <select

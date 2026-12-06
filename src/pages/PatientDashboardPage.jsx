@@ -117,6 +117,13 @@ import { downloadClinicalReport, shareClinicalReport } from '../utils/reportGene
 import { getLoginHistory } from '../services/otpAuthService';
 import { fetchPatientReports, fetchPatientReportFile, fetchPatientReportsArchive, saveDownloadedReport } from '../services/patientReportsService';
 import { canDownloadPatientReport, filterPatientReports, getPatientReportCounts, getPatientReportStatus } from '../utils/patientReports';
+import {
+  formatSavedAddress,
+  getPatientAddresses,
+  getPreferredPatientAddress,
+  savePatientAddressesLocal,
+} from '../utils/patientAddresses';
+import { apiFetch } from '../lib/databaseClient';
 
 const getPatientScopedStorageKey = (baseKey, patient) => {
   const phone = normalizePhone(patient?.phone || patient?.contact || patient?.cleanPhone || '');
@@ -160,28 +167,6 @@ const getMatchingStoredProfile = (patient) => {
     if (patient.id && stored.id && String(patient.id) === String(stored.id)) return stored;
   } catch (_) {}
   return null;
-};
-
-const getPatientAddresses = (patient) => {
-  if (!patient) return [];
-  const scoped = readPatientScopedStorage('zestmed_saved_addresses', patient, null);
-  if (Array.isArray(scoped)) return scoped;
-
-  const patientPhone = normalizePhone(patient.phone || patient.contact || '');
-  try {
-    const legacy = JSON.parse(localStorage.getItem('zestmed_saved_addresses') || '[]');
-    if (!Array.isArray(legacy)) return [];
-    return legacy.filter((address) => {
-      const addressPhone = normalizePhone(address.phone || address.contact || '');
-      const addressUserId = address.userId || address.user_id;
-      return Boolean(
-        (patientPhone && addressPhone && patientPhone === addressPhone) ||
-        (patient.id && addressUserId && String(patient.id) === String(addressUserId))
-      );
-    });
-  } catch (_) {
-    return [];
-  }
 };
 
 export default function PatientDashboardPage({ onOpenPrescriptionModal }) {
@@ -809,6 +794,11 @@ export default function PatientDashboardPage({ onOpenPrescriptionModal }) {
           const dbAge = profile.age !== undefined && profile.age !== null && String(profile.age).trim() !== '' ? String(profile.age) : '';
           const dbGenderRaw = String(profile.gender || '').trim();
           const dbGender = dbGenderRaw && !['not specified', 'unknown'].includes(dbGenderRaw.toLowerCase()) ? dbGenderRaw : '';
+          const dbAddresses = Array.isArray(profile.saved_addresses) ? profile.saved_addresses : null;
+          if (dbAddresses && dbAddresses.length > 0 && getPatientAddresses(user).length === 0) {
+            savePatientAddressesLocal(user, dbAddresses);
+            setAddresses(dbAddresses);
+          }
           setProfileForm((prev) => ({
             ...prev,
             name: profile.full_name || profile.name || prev.name,
@@ -1219,13 +1209,27 @@ export default function PatientDashboardPage({ onOpenPrescriptionModal }) {
   };
 
   const persistAddresses = (nextAddresses) => {
-    const addressesWithOwner = nextAddresses.map((address) => ({
-      ...address,
-      phone: address.phone || user?.phone || user?.contact || '',
-      userId: address.userId || user?.id || ''
-    }));
-    if (!writePatientScopedStorage('zestmed_saved_addresses', user, addressesWithOwner)) return false;
+    const { ok, addresses: addressesWithOwner } = savePatientAddressesLocal(user, nextAddresses);
+    if (!ok) return false;
     setAddresses(addressesWithOwner);
+    const preferred = getPreferredPatientAddress({ ...user, saved_addresses: addressesWithOwner });
+    const formattedDefault = formatSavedAddress(preferred);
+    if (typeof updateUser === 'function') {
+      updateUser({
+        saved_addresses: addressesWithOwner,
+        ...(formattedDefault ? { address: formattedDefault } : {}),
+      });
+    }
+    if (user) {
+      apiFetch('/api/v1/users/me', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          saved_addresses: addressesWithOwner,
+          ...(formattedDefault ? { address: formattedDefault } : {}),
+        }),
+      }).catch(() => {});
+    }
     return true;
   };
 
