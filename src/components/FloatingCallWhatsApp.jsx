@@ -34,7 +34,7 @@ export default function FloatingCallWhatsApp() {
   return (
     <aside 
       aria-label="Quick Contact Assistance"
-      className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex items-center gap-2.5 sm:gap-3.5 select-none print:hidden pointer-events-auto"
+      className="fixed bottom-3 right-3 sm:bottom-6 sm:right-6 z-40 flex items-center gap-2 sm:gap-3.5 select-none print:hidden pointer-events-auto"
     >
       {/* 1. Call Button (Vibrant Orange Circle #FF6900) */}
       <div className="relative flex items-center">

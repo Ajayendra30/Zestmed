@@ -704,11 +704,11 @@ export default function WellnessPackagesPage() {
             </div>
 
             {/* Right Action Button & Illustration */}
-            <div className="flex items-center gap-3.5 sm:gap-5 shrink-0">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-5 w-full md:w-auto shrink-0">
               <button
                 type="button"
                 onClick={() => scrollToSection('wellness-packages-grid')}
-                className="bg-white hover:bg-slate-50 text-[#007A64] font-black text-sm sm:text-base px-5 sm:px-6 py-3 sm:py-3.5 rounded-2xl shadow-md hover:shadow-lg transition flex items-center gap-2.5 cursor-pointer active:scale-95 whitespace-nowrap"
+                className="w-full sm:w-auto justify-center text-center bg-white hover:bg-slate-50 text-[#007A64] font-black text-sm sm:text-base px-4 sm:px-6 py-3 sm:py-3.5 rounded-2xl shadow-md hover:shadow-lg transition flex items-center gap-2 cursor-pointer active:scale-95"
               >
                 <Calendar className="w-5 h-5 text-[#007A64] shrink-0" />
                 <span>Book a Wellness Package</span>
@@ -716,7 +716,7 @@ export default function WellnessPackagesPage() {
               </button>
 
               {/* 3D Clipboard & Heart Graphic */}
-              <div className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 shrink-0 flex items-center justify-center select-none pointer-events-none">
+              <div className="w-14 h-14 sm:w-20 sm:h-20 lg:w-24 lg:h-24 shrink-0 flex items-center justify-center select-none pointer-events-none">
                 <img
                   src="/wellness-cta-clipboard.png"
                   alt="Wellness Health Protection"

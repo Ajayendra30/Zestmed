@@ -98,11 +98,11 @@ export default function SeniorCitizenPickUpModal({ isOpen, onClose, defaultServi
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/60 backdrop-blur-xs transition-opacity"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-900/60 backdrop-blur-xs transition-opacity"
       onClick={onClose}
     >
       <div 
-        className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/90 w-full max-w-[620px] max-h-[96vh] flex flex-col overflow-y-auto sm:overflow-hidden animate-scale-up"
+        className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/90 w-full max-w-[620px] max-h-[90dvh] flex flex-col overflow-hidden animate-scale-up"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Banner - Complete visible banner without cropping, with blue uniform nurse */}
@@ -124,8 +124,8 @@ export default function SeniorCitizenPickUpModal({ isOpen, onClose, defaultServi
           </button>
         </div>
 
-        {/* Content Body - Compact, No scrolling, Fits properly within visible section */}
-        <div className="p-3 sm:p-3.5 sm:px-4.5">
+        {/* Content Body - Scrollable on small viewports */}
+        <div className="p-3 sm:p-3.5 sm:px-4.5 overflow-y-auto flex-1 overscroll-contain">
           {bookingConfirmed ? (
             /* Confirmed Confirmation Screen */
             <div className="space-y-3 text-center py-1">

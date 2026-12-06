@@ -277,14 +277,14 @@ export default function NotificationPopover({
       className={
         inline
           ? 'w-full max-w-lg mx-auto bg-white text-slate-900 rounded-2xl shadow-xl shadow-slate-900/10 border border-slate-200/80 overflow-hidden select-none'
-          : 'absolute right-0 mt-2 w-[310px] sm:w-[340px] max-w-[calc(100vw-1.5rem)] bg-white text-slate-900 rounded-2xl shadow-2xl shadow-slate-900/15 border border-slate-200/80 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150 select-none'
+          : 'fixed left-3 right-3 top-16 sm:top-auto sm:left-auto sm:right-0 sm:absolute sm:mt-2 w-auto sm:w-[340px] bg-white text-slate-900 rounded-2xl shadow-2xl shadow-slate-900/15 border border-slate-200/80 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150 select-none'
       }
     >
       {/* ========================================================================= */}
       {/* 1. NOTIFICATIONS LIST VIEW (Clean Zestmed Theme)                           */}
       {/* ========================================================================= */}
       {view === 'list' && (
-        <div className="flex flex-col max-h-[460px]">
+        <div className="flex flex-col max-h-[75dvh] sm:max-h-[460px]">
           {/* Header */}
           <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-slate-100 bg-slate-50/60">
             <div className="flex items-center gap-2 min-w-0">
@@ -332,7 +332,7 @@ export default function NotificationPopover({
           </div>
 
           {/* Scrollable Notifications List */}
-          <div className="overflow-y-auto px-3 py-2 space-y-2.5 max-h-[380px] custom-popover-scrollbar">
+          <div className="overflow-y-auto px-3 py-2 space-y-2.5 max-h-[calc(75dvh-56px)] sm:max-h-[380px] custom-popover-scrollbar">
             {notifications && notifications.length > 0 ? (
               notifications.map((item) => {
                 const unread = isItemUnread(item);
