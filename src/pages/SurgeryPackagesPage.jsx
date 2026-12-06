@@ -408,7 +408,7 @@ export default function SurgeryPackagesPage() {
             
             {/* Card 1 */}
             <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 lg:p-3.5 xl:p-5 hover:border-teal-300 hover:shadow-md transition flex flex-col justify-between min-h-[140px] sm:min-h-[145px]">
-              <div className="w-14 h-14 flex items-center justify-start mb-3 text-[#007A64]">
+              <div className="w-14 h-14 mx-auto sm:mx-0 flex items-center justify-center sm:justify-start mb-3 text-[#007A64]">
                 <Award className="w-10 h-10 sm:w-11 sm:h-11 lg:w-10 lg:h-10 xl:w-11 xl:h-11 text-[#007A64] stroke-[2.2]" />
               </div>
               <div className="mt-auto">
@@ -419,7 +419,7 @@ export default function SurgeryPackagesPage() {
 
             {/* Card 2 */}
             <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 lg:p-3.5 xl:p-5 hover:border-teal-300 hover:shadow-md transition flex flex-col justify-between min-h-[140px] sm:min-h-[145px]">
-              <div className="w-14 h-14 flex items-center justify-start mb-3 text-[#007A64]">
+              <div className="w-14 h-14 mx-auto sm:mx-0 flex items-center justify-center sm:justify-start mb-3 text-[#007A64]">
                 <Building2 className="w-10 h-10 sm:w-11 sm:h-11 lg:w-10 lg:h-10 xl:w-11 xl:h-11 text-[#007A64] stroke-[2.2]" />
               </div>
               <div className="mt-auto">
@@ -430,7 +430,7 @@ export default function SurgeryPackagesPage() {
 
             {/* Card 3 */}
             <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 lg:p-3.5 xl:p-5 hover:border-teal-300 hover:shadow-md transition flex flex-col justify-between min-h-[140px] sm:min-h-[145px]">
-              <div className="w-14 h-14 flex items-center justify-start mb-3 text-[#007A64]">
+              <div className="w-14 h-14 mx-auto sm:mx-0 flex items-center justify-center sm:justify-start mb-3 text-[#007A64]">
                 <ShieldCheck className="w-10 h-10 sm:w-11 sm:h-11 lg:w-10 lg:h-10 xl:w-11 xl:h-11 text-[#007A64] stroke-[2.2]" />
               </div>
               <div className="mt-auto">
@@ -441,7 +441,7 @@ export default function SurgeryPackagesPage() {
 
             {/* Card 4 */}
             <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 lg:p-3.5 xl:p-5 hover:border-teal-300 hover:shadow-md transition flex flex-col justify-between min-h-[140px] sm:min-h-[145px]">
-              <div className="w-14 h-14 flex items-center justify-start mb-3 text-[#007A64]">
+              <div className="w-14 h-14 mx-auto sm:mx-0 flex items-center justify-center sm:justify-start mb-3 text-[#007A64]">
                 <CircleDollarSign className="w-10 h-10 sm:w-11 sm:h-11 lg:w-10 lg:h-10 xl:w-11 xl:h-11 text-[#007A64] stroke-[2.2]" />
               </div>
               <div className="mt-auto">
@@ -452,7 +452,7 @@ export default function SurgeryPackagesPage() {
 
             {/* Card 5 */}
             <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 lg:p-3.5 xl:p-5 hover:border-teal-300 hover:shadow-md transition flex flex-col justify-between min-h-[140px] sm:min-h-[145px]">
-              <div className="w-14 h-14 flex items-center justify-start mb-3 text-[#007A64]">
+              <div className="w-14 h-14 mx-auto sm:mx-0 flex items-center justify-center sm:justify-start mb-3 text-[#007A64]">
                 <Headphones className="w-10 h-10 sm:w-11 sm:h-11 lg:w-10 lg:h-10 xl:w-11 xl:h-11 text-[#007A64] stroke-[2.2]" />
               </div>
               <div className="mt-auto">

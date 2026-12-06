@@ -1243,7 +1243,7 @@ export default function DoctorAppointmentPage() {
 
             {/* Card 1 */}
             <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-teal-300 transition-all group min-h-[155px]">
-              <div className="w-12 h-12 flex items-center justify-start mb-3 text-[#007A64] group-hover:scale-105 transition-transform">
+              <div className="w-12 h-12 mx-auto sm:mx-0 flex items-center justify-center sm:justify-start mb-3 text-[#007A64] group-hover:scale-105 transition-transform">
                 <ShieldCheck className="w-8 sm:w-9 h-8 sm:h-9 text-[#007A64] stroke-[2]" />
               </div>
               <div>
@@ -1254,7 +1254,7 @@ export default function DoctorAppointmentPage() {
 
             {/* Card 2 */}
             <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-teal-300 transition-all group min-h-[155px]">
-              <div className="w-12 h-12 flex items-center justify-start mb-3 text-[#007A64] group-hover:scale-105 transition-transform">
+              <div className="w-12 h-12 mx-auto sm:mx-0 flex items-center justify-center sm:justify-start mb-3 text-[#007A64] group-hover:scale-105 transition-transform">
                 <Video className="w-8 sm:w-9 h-8 sm:h-9 text-[#007A64] stroke-[2]" />
               </div>
               <div>
@@ -1265,7 +1265,7 @@ export default function DoctorAppointmentPage() {
 
             {/* Card 3 */}
             <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-teal-300 transition-all group min-h-[155px]">
-              <div className="w-12 h-12 flex items-center justify-start mb-3 text-[#007A64] group-hover:scale-105 transition-transform">
+              <div className="w-12 h-12 mx-auto sm:mx-0 flex items-center justify-center sm:justify-start mb-3 text-[#007A64] group-hover:scale-105 transition-transform">
                 <CalendarCheck className="w-8 sm:w-9 h-8 sm:h-9 text-[#007A64] stroke-[2]" />
               </div>
               <div>
@@ -1276,7 +1276,7 @@ export default function DoctorAppointmentPage() {
 
             {/* Card 4 */}
             <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-teal-300 transition-all group min-h-[155px]">
-              <div className="w-12 h-12 flex items-center justify-start mb-3 text-[#007A64] group-hover:scale-105 transition-transform">
+              <div className="w-12 h-12 mx-auto sm:mx-0 flex items-center justify-center sm:justify-start mb-3 text-[#007A64] group-hover:scale-105 transition-transform">
                 <CreditCard className="w-8 sm:w-9 h-8 sm:h-9 text-[#007A64] stroke-[2]" />
               </div>
               <div>

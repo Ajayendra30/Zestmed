@@ -452,7 +452,7 @@ export default function PhysiotherapyPage() {
             
             {/* 1. Expert & Certified Team */}
             <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 lg:p-3.5 xl:p-5 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-teal-300 transition-all group min-h-[140px] sm:min-h-[145px]">
-              <div className="w-12 h-12 flex items-center justify-start mb-3 text-[#007A64] group-hover:scale-105 transition-transform">
+              <div className="w-12 h-12 mx-auto sm:mx-0 flex items-center justify-center sm:justify-start mb-3 text-[#007A64] group-hover:scale-105 transition-transform">
                 <Award className="w-8 sm:w-9 h-8 sm:h-9 text-[#007A64]" />
               </div>
               <div className="mt-auto">
@@ -463,7 +463,7 @@ export default function PhysiotherapyPage() {
 
             {/* 2. Personalized Care */}
             <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 lg:p-3.5 xl:p-5 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-teal-300 transition-all group min-h-[140px] sm:min-h-[145px]">
-              <div className="w-12 h-12 flex items-center justify-start mb-3 text-[#007A64] group-hover:scale-105 transition-transform">
+              <div className="w-12 h-12 mx-auto sm:mx-0 flex items-center justify-center sm:justify-start mb-3 text-[#007A64] group-hover:scale-105 transition-transform">
                 <FileText className="w-8 sm:w-9 h-8 sm:h-9 text-[#007A64]" />
               </div>
               <div className="mt-auto">
@@ -474,7 +474,7 @@ export default function PhysiotherapyPage() {
 
             {/* 3. Evidence-Based Approach */}
             <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 lg:p-3.5 xl:p-5 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-teal-300 transition-all group min-h-[140px] sm:min-h-[145px]">
-              <div className="w-12 h-12 flex items-center justify-start mb-3 text-[#007A64] group-hover:scale-105 transition-transform">
+              <div className="w-12 h-12 mx-auto sm:mx-0 flex items-center justify-center sm:justify-start mb-3 text-[#007A64] group-hover:scale-105 transition-transform">
                 <Target className="w-8 sm:w-9 h-8 sm:h-9 text-[#007A64]" />
               </div>
               <div className="mt-auto">
@@ -485,7 +485,7 @@ export default function PhysiotherapyPage() {
 
             {/* 4. Modern Equipment */}
             <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 lg:p-3.5 xl:p-5 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-teal-300 transition-all group min-h-[140px] sm:min-h-[145px]">
-              <div className="w-12 h-12 flex items-center justify-start mb-3 text-[#007A64] group-hover:scale-105 transition-transform">
+              <div className="w-12 h-12 mx-auto sm:mx-0 flex items-center justify-center sm:justify-start mb-3 text-[#007A64] group-hover:scale-105 transition-transform">
                 <ShieldCheck className="w-8 sm:w-9 h-8 sm:h-9 text-[#007A64]" />
               </div>
               <div className="mt-auto">
@@ -496,7 +496,7 @@ export default function PhysiotherapyPage() {
 
             {/* 5. Holistic Recovery */}
             <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 lg:p-3.5 xl:p-5 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-teal-300 transition-all group min-h-[140px] sm:min-h-[145px]">
-              <div className="w-12 h-12 flex items-center justify-start mb-3 text-[#007A64] group-hover:scale-105 transition-transform">
+              <div className="w-12 h-12 mx-auto sm:mx-0 flex items-center justify-center sm:justify-start mb-3 text-[#007A64] group-hover:scale-105 transition-transform">
                 <Heart className="w-8 sm:w-9 h-8 sm:h-9 text-[#007A64]" />
               </div>
               <div className="mt-auto">
