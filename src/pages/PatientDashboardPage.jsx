@@ -3277,7 +3277,6 @@ export default function PatientDashboardPage({ onOpenPrescriptionModal }) {
                                 <div className="flex items-center gap-2">
                                   <span className="w-1.5 h-1.5 rounded-full bg-[#14B8A6]" />
                                   <span className="font-semibold text-slate-800">{it.name}</span>
-                                  <span className="text-slate-400 font-normal">({it.dosage || 'Standard Pack'})</span>
                                 </div>
                                 <span className="font-mono text-slate-600">Qty: {it.quantity || 1} • ₹{it.price ? (it.price * (it.quantity || 1)) : '--'}</span>
                               </div>
