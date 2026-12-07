@@ -1795,38 +1795,71 @@ export default function PatientDashboardPage({ onOpenPrescriptionModal }) {
               {/* Profile Dropdown Menu */}
               {isProfileOpen && (
                 <div
-                  className="absolute right-0 mt-2 w-56 sm:w-60 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-xl border border-slate-200 py-2 z-30"
+                  className="fixed left-3 right-3 top-16 sm:top-auto sm:left-auto sm:right-0 sm:absolute sm:mt-2.5 w-auto sm:w-80 bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden z-40"
                   onMouseLeave={() => setIsProfileOpen(false)}
                 >
-                  <div className="px-4 py-2 border-b border-slate-100">
-                    <p className="text-xs font-bold text-slate-900">{patientFullName}</p>
-                    <p className="text-[11px] text-slate-500 font-mono mt-0.5">
-                      {(() => {
-                        const d = String(profileForm.phone || user?.phone || '').replace(/\D/g, '');
-                        return d ? `+91 ${d.length >= 10 ? d.slice(-10) : d}` : 'Mobile not provided';
-                      })()}
-                    </p>
-                    <p className="text-[11px] text-teal-600 font-medium mt-0.5">{profileForm.city || 'Location not provided'}</p>
+                  {/* Top Profile Header with Subtle Mint Medical Wave */}
+                  <div className="relative overflow-hidden px-4 py-4 flex items-center gap-3.5 bg-gradient-to-br from-white via-white to-teal-50/80">
+                    <div className="pointer-events-none absolute -right-6 -top-6 w-32 h-32 rounded-full bg-[#D7F7EE]/70" />
+                    <Plus className="w-7 h-7 text-[#6EE7C8]/70 absolute right-3 top-4 pointer-events-none" strokeWidth={3} />
+                    <Plus className="w-4 h-4 text-[#6EE7C8]/60 absolute right-12 bottom-5 pointer-events-none" strokeWidth={3} />
+
+                    <div className="relative z-10 w-12 h-12 rounded-full overflow-hidden ring-2 ring-[#008F83] bg-slate-100 shrink-0 shadow-xs">
+                      <img
+                        src={user?.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(patientFullName)}&background=14B8A6&color=fff`}
+                        alt={patientFullName}
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          e.target.onerror = null;
+                          e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(patientFullName)}&background=14B8A6&color=fff`;
+                        }}
+                      />
+                    </div>
+
+                    <div className="relative z-10 min-w-0 flex-1">
+                      <p className="text-sm font-black text-slate-900 truncate">{patientFullName}</p>
+                      <p className="text-xs text-slate-500 font-mono mt-0.5 truncate">
+                        {(() => {
+                          const d = String(profileForm.phone || user?.phone || '').replace(/\D/g, '');
+                          return d ? `+91 ${d.length >= 10 ? d.slice(-10) : d}` : 'Mobile not provided';
+                        })()}
+                      </p>
+                      <p className="text-xs text-slate-500 font-medium mt-1 flex items-center gap-1 truncate">
+                        <MapPin className="w-3.5 h-3.5 text-[#008F83] shrink-0" />
+                        <span className="truncate">{profileForm.city || 'Location not provided'}</span>
+                      </p>
+                    </div>
                   </div>
-                  <Link
-                    to="/"
-                    onClick={() => setIsProfileOpen(false)}
-                    className="flex items-center gap-2 px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"
-                  >
-                    <ExternalLink className="w-4 h-4 text-slate-400" />
-                    <span>Exit to Public Store</span>
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsProfileOpen(false);
-                      handleLogout();
-                    }}
-                    className="w-full flex items-center gap-2 px-4 py-2 text-xs text-rose-600 hover:bg-rose-50 text-left"
-                  >
-                    <LogOut className="w-4 h-4" />
-                    <span>Logout</span>
-                  </button>
+
+                  {/* Exit to Public Store */}
+                  <div className="border-t border-slate-100">
+                    <Link
+                      to="/"
+                      onClick={() => setIsProfileOpen(false)}
+                      className="flex items-center justify-between px-4 py-3 text-sm font-bold text-slate-800 hover:bg-teal-50/60 hover:text-[#008F83] transition group"
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <ExternalLink className="w-4 h-4 text-[#008F83] shrink-0" />
+                        <span className="truncate">Exit to Public Store</span>
+                      </span>
+                      <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#008F83] shrink-0" />
+                    </Link>
+                  </div>
+
+                  {/* Logout Button */}
+                  <div className="p-2.5 border-t border-slate-100">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsProfileOpen(false);
+                        handleLogout();
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-rose-50/90 hover:bg-rose-100 text-rose-600 text-sm font-bold transition text-left cursor-pointer"
+                    >
+                      <LogOut className="w-4 h-4 shrink-0" />
+                      <span>Logout</span>
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
