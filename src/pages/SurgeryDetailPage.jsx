@@ -3,8 +3,9 @@ import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   ShieldCheck, Calendar, Clock, CheckCircle2,
   ArrowRight, ArrowLeft, RefreshCw, Lock,
-  Check, Home, Star, Headphones, ChevronLeft, ChevronRight
+  Check, Home, Star, Headphones, ChevronLeft, ChevronRight, User
 } from 'lucide-react';
+import { DETAILED_SURGERY_PACKAGES } from '../mock-data/surgeryPackagesData';
 import { isCatalogRecordAvailable, listCatalogRecords } from '../services/catalogManagementService';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -130,23 +131,42 @@ export default function SurgeryDetailPage() {
         const price = Number(row.price ?? row.starting_price ?? 0);
         const mrp = Number(row.mrp ?? price);
         const included = Array.isArray(row.included_services) ? row.included_services : String(row.included_services || row.includes || '').split(/[,\n]/).map((part) => part.trim()).filter(Boolean);
+        const fallbackPkg = DETAILED_SURGERY_PACKAGES.find(
+          (item) =>
+            String(item.id) === String(row.id || row.package_code) ||
+            (row.slug && String(item.slug) === String(row.slug)) ||
+            String(item.title || '').trim().toLowerCase() === String(row.title || row.name || row.package_name || '').trim().toLowerCase()
+        );
+        const rawSurgeon = row.surgeon && typeof row.surgeon === 'object' ? row.surgeon : (fallbackPkg?.surgeon || {});
+        const surgeon = {
+          ...rawSurgeon,
+          name: row.surgeon_name || rawSurgeon.name || '',
+          qualification: row.surgeon_qualification || rawSurgeon.qualification || rawSurgeon.degree || '',
+          role: row.surgeon_role || rawSurgeon.role || '',
+          experience: row.surgeon_experience || rawSurgeon.experience || '',
+          surgeriesCount: row.surgeries_count || rawSurgeon.surgeriesCount || '',
+          avatar: row.surgeon_avatar || rawSurgeon.avatar || '',
+          hospitalAffiliation: row.hospital || row.hospital_location || rawSurgeon.hospitalAffiliation || '',
+        };
         setSurgery({
           ...row,
           id: String(row.id || row.package_code || ''),
           title: row.title || row.name || row.package_name || '',
           shortTitle: row.short_title || row.name || row.title || '',
-          subtitle: row.subtitle || '',
-          image: row.image_url || row.image || '',
-          thumbImage: row.image_url || row.image || '',
-          category: row.category || '',
+          subtitle: row.subtitle || fallbackPkg?.subtitle || '',
+          image: row.image_url || row.image || fallbackPkg?.image || '',
+          thumbImage: row.image_url || row.image || fallbackPkg?.image || '',
+          category: row.category || fallbackPkg?.category || '',
           startingPrice: price,
           mrp,
           priceFormatted: `₹${price.toLocaleString('en-IN')}`,
-          overview: row.description || '',
+          overview: row.description || fallbackPkg?.overview || '',
           whatsIncluded: included,
-          stay: row.duration || '',
-          hospitalLocation: row.hospital || '',
-          surgeon: row.surgeon || { name: row.surgeon_name || '' },
+          stay: row.duration || row.stay || fallbackPkg?.stay || '',
+          anesthesia: row.anesthesia || fallbackPkg?.anesthesia || '',
+          recoveryTime: row.recovery_time || row.recoveryTime || fallbackPkg?.recoveryTime || '',
+          hospitalLocation: row.hospital || row.hospital_location || fallbackPkg?.hospitalLocation || '',
+          surgeon,
           faqs: normalizeFaqs(row),
         });
       } catch (error) {
@@ -564,6 +584,51 @@ export default function SurgeryDetailPage() {
                     </button>
                   </div>
                 </div>
+
+                {(surgery.surgeon?.name || surgery.stay || surgery.anesthesia || surgery.recoveryTime) && (
+                  <div className="rounded-2xl border border-[#CDECE3] bg-white/90 p-4 sm:p-5 shadow-2xs w-full overflow-hidden">
+                    <p className="text-[11px] font-black uppercase tracking-wide text-[#007A64]">Doctor &amp; Procedure Details</p>
+                    <div className="mt-2.5 flex items-start gap-3">
+                      {surgery.surgeon?.avatar ? (
+                        <img
+                          src={surgery.surgeon.avatar}
+                          alt={surgery.surgeon.name || 'Surgeon'}
+                          onError={(event) => { event.currentTarget.style.display = 'none'; }}
+                          className="h-12 w-12 shrink-0 rounded-xl border border-slate-200 object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#DCF6EF] text-[#007A64]">
+                          <User className="h-6 w-6" />
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-black text-[#0B1E3F] break-words">{surgery.surgeon?.name || 'Senior Specialist Surgeon'}</p>
+                        {(surgery.surgeon?.qualification || surgery.surgeon?.role) && (
+                          <p className="mt-0.5 text-xs font-semibold text-slate-500 break-words">
+                            {[surgery.surgeon.qualification, surgery.surgeon.role].filter(Boolean).join(' • ')}
+                          </p>
+                        )}
+                        {(surgery.surgeon?.experience || surgery.surgeon?.surgeriesCount) && (
+                          <p className="mt-1 text-xs font-bold text-slate-600 break-words">
+                            {[surgery.surgeon.experience, surgery.surgeon.surgeriesCount].filter(Boolean).join(' • ')}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    {(surgery.stay || surgery.anesthesia || surgery.recoveryTime) && (
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {surgery.stay && <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700 break-words">{surgery.stay}</span>}
+                        {surgery.anesthesia && <span className="rounded-lg bg-[#E8F8F4] px-2.5 py-1 text-xs font-bold text-[#007A64] break-words">{surgery.anesthesia}</span>}
+                        {surgery.recoveryTime && <span className="rounded-lg bg-[#E8F8F4] px-2.5 py-1 text-xs font-bold text-[#007A64] break-words">{surgery.recoveryTime}</span>}
+                      </div>
+                    )}
+                    {(surgery.surgeon?.hospitalAffiliation || surgery.hospitalLocation) && (
+                      <p className="mt-3 text-xs font-semibold text-slate-500 break-words">
+                        {surgery.surgeon?.hospitalAffiliation || surgery.hospitalLocation}
+                      </p>
+                    )}
+                  </div>
+                )}
 
               </div>
 
