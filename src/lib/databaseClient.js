@@ -95,10 +95,76 @@ export const getDatabaseAuthHeaders = (targetUrl = '') => {
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
-export const apiFetch = (input, init = {}) => {
+let pendingPortalSessionPromise = null;
+
+const getActiveStaffPortal = () => {
+  try {
+    if (typeof window === 'undefined') return null;
+    const pathname = String(window.location?.pathname || '');
+    const hostname = String(window.location?.hostname || '').toLowerCase();
+    if (/^\/(?:admin|admin-dashboard)(?:\/|$)/i.test(pathname) || hostname === 'admin.zestmed.com' || hostname === 'admin.localhost') {
+      return 'admin';
+    }
+    if (/^\/(?:lab|lab-dashboard)(?:\/|$)/i.test(pathname) || hostname === 'lab.zestmed.com' || hostname === 'lab.localhost') {
+      return 'lab';
+    }
+    return null;
+  } catch {
+    return null;
+  }
+};
+
+const refreshStaffPortalToken = async (portal) => {
+  if (!portal) return '';
+  if (pendingPortalSessionPromise) return pendingPortalSessionPromise;
+  pendingPortalSessionPromise = (async () => {
+    try {
+      const response = await fetch(resolveApiUrl(`/api/v1/staff-auth/${portal}/portal-session`), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      });
+      if (!response.ok) return '';
+      const data = await response.json();
+      if (data?.token) {
+        try {
+          sessionStorage.setItem('zestmed_staff_token', data.token);
+          if (data.user) sessionStorage.setItem('zestmed_staff_user', JSON.stringify(data.user));
+        } catch {}
+        return data.token;
+      }
+      return '';
+    } catch {
+      return '';
+    } finally {
+      pendingPortalSessionPromise = null;
+    }
+  })();
+  return pendingPortalSessionPromise;
+};
+
+export const apiFetch = async (input, init = {}) => {
+  const path = extractRequestPath(input);
+  const portal = getActiveStaffPortal();
+  if (portal && !/\/api\/v1\/staff-auth\//i.test(path)) {
+    try {
+      if (!sessionStorage.getItem('zestmed_staff_token')) {
+        await refreshStaffPortalToken(portal);
+      }
+    } catch {}
+  }
+
   const headers = new Headers({ ...getDatabaseAuthHeaders(input), ...(init.headers || {}) });
   const resolvedInput = typeof input === 'string' ? resolveApiUrl(input) : input;
-  return fetch(resolvedInput, { ...init, headers });
+  const response = await fetch(resolvedInput, { ...init, headers });
+
+  if (response.status === 401 && portal && !/\/api\/v1\/staff-auth\//i.test(path)) {
+    const freshToken = await refreshStaffPortalToken(portal);
+    if (freshToken) {
+      const retryHeaders = new Headers({ ...(init.headers || {}), Authorization: `Bearer ${freshToken}` });
+      return fetch(resolvedInput, { ...init, headers: retryHeaders });
+    }
+  }
+  return response;
 };
 
 const parseResponse = async (response) => {

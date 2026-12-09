@@ -269,10 +269,12 @@ const findDefaultStaffAccount = async (requestedRole) => {
 
   if (role === 'admin') {
     const profile = profiles.find((row) =>
-      activeStatus(row) && getAssignedRoleNames(row, roles, userRoles).some((r) => adminRoles.has(r))
+      activeStatus(row) &&
+      normalizePhone(row.phone || row.mobile || row.phone_number) &&
+      getAssignedRoleNames(row, roles, userRoles).some((r) => adminRoles.has(r))
     );
     if (profile) {
-      const phone = normalizePhone(profile.phone || profile.mobile || profile.phone_number) || '9999999999';
+      const phone = normalizePhone(profile.phone || profile.mobile || profile.phone_number);
       return {
         id: String(profile.id || profile.user_id || phone),
         name: String(profile.full_name || profile.name || 'ZESTMED Admin'),
@@ -285,9 +287,12 @@ const findDefaultStaffAccount = async (requestedRole) => {
   }
 
   const executives = await getRowsForTable('lab_executives');
-  const executive = executives.find((row) => activeStatus(row));
+  const executive = executives.find((row) =>
+    activeStatus(row) &&
+    normalizePhone(row.phone || row.mobile || row.phone_number || row.mobile_number || row.contact)
+  );
   if (executive) {
-    const phone = normalizePhone(executive.phone || executive.mobile || executive.phone_number || executive.mobile_number || executive.contact) || '9876500002';
+    const phone = normalizePhone(executive.phone || executive.mobile || executive.phone_number || executive.mobile_number || executive.contact);
     return {
       id: String(executive.id || executive.employee_id || phone),
       name: String(executive.full_name || executive.name || executive.executive_name || 'ZESTMED Lab Executive'),
@@ -298,10 +303,12 @@ const findDefaultStaffAccount = async (requestedRole) => {
   }
 
   const labProfile = profiles.find((row) =>
-    activeStatus(row) && getAssignedRoleNames(row, roles, userRoles).some((r) => ['lab executive', 'lab', 'lab staff'].includes(r))
+    activeStatus(row) &&
+    normalizePhone(row.phone || row.mobile || row.phone_number) &&
+    getAssignedRoleNames(row, roles, userRoles).some((r) => ['lab executive', 'lab', 'lab staff'].includes(r))
   );
   if (labProfile) {
-    const phone = normalizePhone(labProfile.phone || labProfile.mobile || labProfile.phone_number) || '9876500002';
+    const phone = normalizePhone(labProfile.phone || labProfile.mobile || labProfile.phone_number);
     return {
       id: String(labProfile.id || labProfile.user_id || phone),
       name: String(labProfile.full_name || labProfile.name || 'ZESTMED Lab Executive'),
