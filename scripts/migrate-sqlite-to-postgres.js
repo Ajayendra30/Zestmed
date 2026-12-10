@@ -4,6 +4,7 @@ import { extname, join, relative, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { put } from '@vercel/blob';
 import { ensurePostgresSchema, getSql } from '../server/postgresStore.js';
+import { buildUpsertStatement } from '../server/postgresSchema.js';
 import { SQLITE_TABLES } from '../server/storeLogic.js';
 
 dotenv.config({ path: '.env.local' });
@@ -51,22 +52,28 @@ const migrateDatabase = async () => {
   );
 
   let totalRecords = 0;
-  for (const table of SQLITE_TABLES) {
+  const orderedTables = ['profiles', ...SQLITE_TABLES.filter((t) => t !== 'profiles')];
+  for (const table of orderedTables) {
     if (!existingTables.has(table)) continue;
     const records = db.prepare(`SELECT record_id, data_json FROM "${table}"`).all();
     console.log(`[Migrate] Table ${table}: ${records.length} rows`);
     for (const row of records) {
       const parsed = JSON.parse(row.data_json);
-      await sql`
-        INSERT INTO zestmed_records (table_name, record_id, data_json)
-        VALUES (${table}, ${row.record_id}, ${JSON.stringify(parsed)}::jsonb)
-        ON CONFLICT (table_name, record_id)
-        DO UPDATE SET data_json = EXCLUDED.data_json
-      `;
+      const { text, values } = buildUpsertStatement(table, row.record_id, parsed);
+      try {
+        await sql.query(text, values);
+      } catch (err) {
+        if (err?.code === '23503' && parsed?.profile_id) {
+          const retry = buildUpsertStatement(table, row.record_id, { ...parsed, profile_id: null });
+          await sql.query(retry.text, retry.values);
+        } else {
+          throw err;
+        }
+      }
       totalRecords += 1;
     }
   }
-  console.log(`[Migrate] Migrated ${totalRecords} total rows into zestmed_records.`);
+  console.log(`[Migrate] Migrated ${totalRecords} total rows into relational PostgreSQL tables.`);
 
   const metadata = db.prepare('SELECT key, value FROM app_metadata').all();
   console.log(`[Migrate] Found ${metadata.length} rows in app_metadata...`);

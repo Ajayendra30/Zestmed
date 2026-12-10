@@ -1,7 +1,8 @@
 import { authoriseStoragePath, createStorageToken } from './storeLogic.js';
 
-export const isPostgresEnabled = () => Boolean(String(process.env.DATABASE_URL || process.env.POSTGRES_URL || '').trim());
-export const isBlobStorageEnabled = () => Boolean(String(process.env.BLOB_READ_WRITE_TOKEN || '').trim());
+const isNodeTestRunner = () => Boolean(process.env.NODE_TEST_CONTEXT || process.env.ZESTMED_FORCE_SQLITE_TEST === 'true');
+export const isPostgresEnabled = () => !isNodeTestRunner() && Boolean(String(process.env.DATABASE_URL || process.env.POSTGRES_URL || '').trim());
+export const isBlobStorageEnabled = () => !isNodeTestRunner() && Boolean(String(process.env.BLOB_READ_WRITE_TOKEN || '').trim());
 
 let sqliteModulePromise = null;
 let postgresModulePromise = null;

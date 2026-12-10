@@ -1,5 +1,6 @@
 import { neon } from '@neondatabase/serverless';
 import { randomUUID } from 'node:crypto';
+import { PG_TABLE_DDL, buildUpsertStatement } from './postgresSchema.js';
 import {
   ADMIN_ACCOUNT_ROLES,
   ADMIN_MANAGED_CATALOG_TABLES,
@@ -43,13 +44,9 @@ export const ensurePostgresSchema = async () => {
   if (schemaPromise) return schemaPromise;
   const sql = getSql();
   schemaPromise = (async () => {
-    await sql`CREATE TABLE IF NOT EXISTS zestmed_records (
-      table_name TEXT NOT NULL,
-      record_id TEXT NOT NULL,
-      data_json JSONB NOT NULL,
-      PRIMARY KEY (table_name, record_id)
-    )`;
-    await sql`CREATE INDEX IF NOT EXISTS idx_zestmed_records_table_created ON zestmed_records (table_name, ((data_json->>'created_at')))`;
+    for (const ddl of PG_TABLE_DDL) {
+      await sql.query(ddl);
+    }
     await sql`CREATE TABLE IF NOT EXISTS app_metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL)`;
     await sql`CREATE TABLE IF NOT EXISTS staff_auth_challenges (
       phone TEXT PRIMARY KEY,
@@ -87,11 +84,46 @@ export const ensurePostgresSchema = async () => {
     )`;
     await sql`CREATE INDEX IF NOT EXISTS idx_auth_sessions_phone ON auth_sessions (phone)`;
     await sql`CREATE INDEX IF NOT EXISTS idx_auth_sessions_token_hash ON auth_sessions (token_hash)`;
+
+    // One-time safe migration from legacy zestmed_records into individual relational tables
+    const legacyCheck = await sql`SELECT to_regclass('public.zestmed_records') AS exists`;
+    if (legacyCheck[0]?.exists) {
+      const migratedFlag = await sql`SELECT value FROM app_metadata WHERE key = 'pg_relational_migrated_v1'`;
+      if (!migratedFlag[0]?.value) {
+        const legacyRows = await sql`SELECT table_name, record_id, data_json FROM zestmed_records`;
+        const ordered = [
+          ...legacyRows.filter((r) => r.table_name === 'profiles'),
+          ...legacyRows.filter((r) => r.table_name !== 'profiles'),
+        ];
+        for (const entry of ordered) {
+          if (!SQLITE_TABLES.includes(entry.table_name)) continue;
+          const row = parseJsonRow(entry.data_json);
+          await upsertRelationalRow(sql, entry.table_name, entry.record_id, row);
+        }
+        await sql`INSERT INTO app_metadata (key, value) VALUES ('pg_relational_migrated_v1', ${new Date().toISOString()}) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`;
+      }
+    }
   })().catch((err) => {
     schemaPromise = null;
     throw err;
   });
   return schemaPromise;
+};
+
+const upsertRelationalRow = async (sql, table, recordId, row) => {
+  const { text, values } = buildUpsertStatement(table, recordId, row);
+  try {
+    await sql.query(text, values);
+  } catch (err) {
+    // If a legacy row references a profile_id not present in profiles, null out profile_id and retry
+    if (err?.code === '23503' && row && row.profile_id) {
+      const sanitized = { ...row, profile_id: null };
+      const retry = buildUpsertStatement(table, recordId, sanitized);
+      await sql.query(retry.text, retry.values);
+      return;
+    }
+    throw err;
+  }
 };
 
 const parseJsonRow = (raw) => (typeof raw === 'string' ? JSON.parse(raw) : raw);
@@ -100,7 +132,7 @@ export const pgRowsForTable = async (table) => {
   if (!SQLITE_TABLES.includes(table)) throw new Error(`Unknown database table: ${table}`);
   await ensurePostgresSchema();
   const sql = getSql();
-  const rows = await sql`SELECT record_id, data_json FROM zestmed_records WHERE table_name = ${table}`;
+  const rows = await sql.query(`SELECT id AS record_id, data_json FROM "${table}"`);
   return rows.map(({ record_id, data_json }) => ({ record_id, row: parseJsonRow(data_json) }));
 };
 
@@ -133,8 +165,7 @@ const insertRecord = async (table, row) => {
   }
   const recordId = recordIdFor(normalized);
   const sql = getSql();
-  await sql`INSERT INTO zestmed_records (table_name, record_id, data_json)
-    VALUES (${table}, ${recordId}, ${JSON.stringify(normalized)}::jsonb)`;
+  await upsertRelationalRow(sql, table, recordId, normalized);
   return normalized;
 };
 
@@ -201,8 +232,7 @@ export const executePostgresQuery = async (spec, user = null, { trusted = false 
               ? 'doctor_appointments_active_slot_unique: this active doctor appointment slot is already booked.'
               : `A record with the same unique value already exists in ${table}.`), { code: '23505' });
           }
-          await sql`UPDATE zestmed_records SET data_json = ${JSON.stringify(merged)}::jsonb
-            WHERE table_name = ${table} AND record_id = ${conflict.record_id}`;
+          await upsertRelationalRow(sql, table, conflict.record_id, merged);
           inserted.push(merged);
         } else {
           inserted.push(await insertRecord(table, candidate));
@@ -227,7 +257,7 @@ export const executePostgresQuery = async (spec, user = null, { trusted = false 
     const changed = [];
     for (const item of selected) {
       if (operation === 'delete') {
-        await sql`DELETE FROM zestmed_records WHERE table_name = ${table} AND record_id = ${item.record_id}`;
+        await sql.query(`DELETE FROM "${table}" WHERE id = $1`, [item.record_id]);
         changed.push(item.row);
       } else {
         assertPermanentMedicineImageReferences(table, spec.values || {});
@@ -247,8 +277,7 @@ export const executePostgresQuery = async (spec, user = null, { trusted = false 
             ? 'doctor_appointments_active_slot_unique: this active doctor appointment slot is already booked.'
             : `A record with the same unique value already exists in ${table}.`), { code: '23505' });
         }
-        await sql`UPDATE zestmed_records SET data_json = ${JSON.stringify(updated)}::jsonb
-          WHERE table_name = ${table} AND record_id = ${item.record_id}`;
+        await upsertRelationalRow(sql, table, item.record_id, updated);
         changed.push(updated);
       }
     }
