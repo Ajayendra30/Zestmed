@@ -683,13 +683,13 @@ export async function saveMedicine(medicineData) {
         .eq('id', targetId);
 
       if (updErr) {
-        console.error('[MedicineService] SQLite update error:', updErr);
+        console.error('[MedicineService] Database update error:', updErr);
         if (updErr.code === '42501') {
-          throw new Error('SQLite database operation failed: the local database denied this write.');
+          throw new Error('Database operation failed: the database denied this write.');
         }
         throw new Error(`Database update failed: ${updErr.message}`);
       }
-      console.log(`[MedicineService] Successfully updated "${normalized.name}" in SQLite`);
+      console.log(`[MedicineService] Successfully updated "${normalized.name}" in database`);
     } else {
       // Insert new record
       const { data: insertedRows, error: insErr } = await databaseClient
@@ -698,9 +698,9 @@ export async function saveMedicine(medicineData) {
         .select();
 
       if (insErr) {
-        console.error('[MedicineService] SQLite insert error:', insErr);
+        console.error('[MedicineService] Database insert error:', insErr);
         if (insErr.code === '42501') {
-          throw new Error('SQLite database operation failed: the local database denied this write.');
+          throw new Error('Database operation failed: the database denied this write.');
         }
         throw new Error(`Database insert failed: ${insErr.message}`);
       }
@@ -708,7 +708,7 @@ export async function saveMedicine(medicineData) {
       if (insertedRows && insertedRows.length > 0 && insertedRows[0].id) {
         normalized.id = insertedRows[0].id;
       }
-      console.log(`[MedicineService] Successfully inserted "${normalized.name}" into SQLite`);
+      console.log(`[MedicineService] Successfully inserted "${normalized.name}" into database`);
     }
   }
 
@@ -817,13 +817,13 @@ export async function deleteMedicine(idOrName) {
       .or(`id.eq.${toDelete.id},name.ilike.${toDelete.name}`);
 
     if (delErr) {
-      console.error('[MedicineService] SQLite delete error:', delErr);
+      console.error('[MedicineService] Database delete error:', delErr);
       if (delErr.code === '42501') {
-        throw new Error('SQLite database operation failed: the local database denied this write.');
+        throw new Error('Database operation failed: the database denied this write.');
       }
       throw new Error(`Database delete failed: ${delErr.message}`);
     }
-    console.log(`[MedicineService] Successfully deleted "${toDelete.name}" from SQLite`);
+    console.log(`[MedicineService] Successfully deleted "${toDelete.name}" from database`);
   }
 
   // 2. Update local storage

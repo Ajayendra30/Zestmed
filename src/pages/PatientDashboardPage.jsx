@@ -1455,9 +1455,7 @@ export default function PatientDashboardPage({ onOpenPrescriptionModal }) {
         />
       )}
 
-      {/* ======================================================== */}
       {/* 1. LEFT SIDEBAR (Dark Navy #0B2238)                      */}
-      {/* ======================================================== */}
       <aside
         className={`fixed inset-y-0 left-0 z-50 w-64 max-w-[80vw] bg-[#0B2238] flex flex-col border-r border-[#081827] justify-between overflow-hidden transition-all duration-300 ease-in-out lg:static lg:translate-x-0 lg:shrink-0 lg:visible lg:pointer-events-auto ${
           isSidebarOpen
@@ -1666,9 +1664,7 @@ export default function PatientDashboardPage({ onOpenPrescriptionModal }) {
         <div className="absolute -bottom-10 -left-10 w-48 h-48 bg-[#00BFA5]/15 rounded-full blur-3xl pointer-events-none" />
       </aside>
 
-      {/* ======================================================== */}
       {/* 2. MAIN CONTENT AREA (Header + Dashboard Body)           */}
-      {/* ======================================================== */}
       <div className={`flex-1 flex flex-col min-w-0 overflow-y-auto w-full transition-colors ${activeMenu === 'bookings' || activeMenu === 'reports' || activeMenu === 'prescription' || activeMenu === 'records' || activeMenu === 'profile' || activeMenu === 'settings' ? 'bg-[#EAF5FB]' : 'bg-[#F4F7FB]'}`}>
         {/* Top Header Bar */}
         <header className="h-16 bg-white border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between shrink-0 sticky top-0 z-20">
@@ -1870,9 +1866,7 @@ export default function PatientDashboardPage({ onOpenPrescriptionModal }) {
         <main className={`p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 w-full max-w-full overflow-x-hidden transition-colors ${activeMenu === 'bookings' || activeMenu === 'reports' || activeMenu === 'prescription' || activeMenu === 'records' || activeMenu === 'profile' || activeMenu === 'settings' ? 'bg-[#EAF5FB]' : ''}`}>
           {activeMenu === 'dashboard' && (
             <>
-              {/* ======================================================== */}
               {/* ROW 1: WELCOME GREETING BANNER                           */}
-              {/* ======================================================== */}
               <div className="relative rounded-2xl overflow-hidden border border-[#BCE4F2] bg-gradient-to-r from-[#DDF4FD] via-[#E8F7FC] to-[#D5EEF6] p-4 sm:p-5 lg:px-6 shadow-xs flex items-center justify-between min-h-[135px] sm:min-h-[150px] lg:min-h-[160px]">
                 <div className="relative z-10 max-w-sm md:max-w-md lg:max-w-xl">
                   <div className="flex items-center gap-3">
@@ -1912,9 +1906,7 @@ export default function PatientDashboardPage({ onOpenPrescriptionModal }) {
                 </div>
               </div>
 
-              {/* ======================================================== */}
               {/* ROW 2: 6 TOP STAT KPI CARDS                              */}
-              {/* ======================================================== */}
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 xl:grid-cols-6 gap-3.5 sm:gap-4">
                 {/* 1. Total Bookings */}
                 <div
@@ -2070,9 +2062,7 @@ export default function PatientDashboardPage({ onOpenPrescriptionModal }) {
                 </div>
               </div>
 
-              {/* ======================================================== */}
               {/* ROW 3: 3-COLUMN MIDDLE SECTION (Upcoming, Quick, Promo)  */}
-              {/* ======================================================== */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
                 {/* Col 1: Upcoming Appointments */}
                 <div className="lg:col-span-4 bg-white rounded-2xl p-5 border border-slate-100 shadow-xs flex flex-col justify-between">
@@ -2353,9 +2343,7 @@ export default function PatientDashboardPage({ onOpenPrescriptionModal }) {
                 </div>
               </div>
 
-              {/* ======================================================== */}
               {/* ROW 4: 3-COLUMN RECENT ACTIVITY SECTION                  */}
-              {/* ======================================================== */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
                 {/* Card 1: Recent Medicine Orders */}
                 <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-xs flex flex-col justify-between">
@@ -2616,9 +2604,7 @@ export default function PatientDashboardPage({ onOpenPrescriptionModal }) {
                 </div>
               </div>
 
-              {/* ======================================================== */}
               {/* ROW 5: 4-COLUMN HEALTH OVERVIEW & INSIGHTS               */}
-              {/* ======================================================== */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                 {/* Col 1: Health Metrics */}
                 <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-xs flex flex-col justify-between">
@@ -3007,15 +2993,8 @@ export default function PatientDashboardPage({ onOpenPrescriptionModal }) {
             </>
           )}
 
-          {/* ======================================================== */}
-          {/* ======================================================== */}
-          {/* ======================================================== */}
-          {/* ======================================================== */}
           {/* 1. MY BOOKINGS VIEW                                      */}
-          {/* ======================================================== */}
-          {/* ======================================================== */}
           {/* 1. MY BOOKINGS VIEW (Refined to match Reference Design)   */}
-          {/* ======================================================== */}
           {activeMenu === 'bookings' && (
             <div className="space-y-4 sm:space-y-5">
               {/* Header Hero Banner with Stethoscope & Heart 3D Artwork (Matching Reference Banner) */}
@@ -3413,9 +3392,7 @@ export default function PatientDashboardPage({ onOpenPrescriptionModal }) {
             </div>
           )}
 
-          {/* ======================================================== */}
           {/* UPLOAD DOCTOR'S PRESCRIPTION VAULT VIEW                  */}
-          {/* ======================================================== */}
           {activeMenu === 'prescription' && (() => {
             const totalRxCount = userPrescriptions.length;
             const underReviewRxCount = userPrescriptions.filter(rx => {
@@ -4423,9 +4400,7 @@ export default function PatientDashboardPage({ onOpenPrescriptionModal }) {
             );
           })()}
 
-          {/* ======================================================== */}
           {/* 3. MY DIAGNOSTIC REPORTS VIEW (Refined to Reference)      */}
-          {/* ======================================================== */}
           {activeMenu === 'reports' && (() => {
             const reportCounts = getPatientReportCounts(userReports);
             const totalReportsCount = reportCounts.total;
@@ -5144,9 +5119,7 @@ export default function PatientDashboardPage({ onOpenPrescriptionModal }) {
             );
           })()}
 
-          {/* ======================================================== */}
           {/* 5. MY PROFILE & SAVED ADDRESSES VIEW                      */}
-          {/* ======================================================== */}
           {activeMenu === 'profile' && (() => {
             const handleCopyUHID = () => {
               const textToCopy = profileForm.uhid || patientUHID;
@@ -5954,9 +5927,7 @@ export default function PatientDashboardPage({ onOpenPrescriptionModal }) {
           })()}
 
 
-          {/* ======================================================== */}
           {/* HEALTH RECORDS VAULT VIEW (Redesigned to Reference)       */}
-          {/* ======================================================== */}
           {activeMenu === 'records' && (() => {
             // Build Unified Health Records from real website data
             const unifiedRecords = (() => {
@@ -7135,9 +7106,7 @@ export default function PatientDashboardPage({ onOpenPrescriptionModal }) {
             );
           })()}
 
-          {/* ======================================================== */}
           {/* SETTINGS & PREFERENCES VIEW                              */}
-          {/* ======================================================== */}
           {activeMenu === 'settings' && (() => {
             const handleDownloadMyData = () => {
               const exportData = {
@@ -7336,9 +7305,7 @@ export default function PatientDashboardPage({ onOpenPrescriptionModal }) {
 
                 {/* 3. Main 3-Column Layout */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
-                  {/* ======================================================== */}
                   {/* COLUMN 1: Account Security & Authentication + Privacy   */}
-                  {/* ======================================================== */}
                   <div className="lg:col-span-5 flex flex-col justify-between gap-4 sm:gap-5">
                     {/* Card 1.1: Account Security & Authentication */}
                     <div className="bg-white rounded-3xl p-5 sm:p-6 border border-blue-100/80 shadow-xs flex-1 flex flex-col justify-between">
@@ -7496,9 +7463,7 @@ export default function PatientDashboardPage({ onOpenPrescriptionModal }) {
                     </div>
                   </div>
 
-                  {/* ======================================================== */}
                   {/* COLUMN 2: Notification Channels + Communication Prefs   */}
-                  {/* ======================================================== */}
                   <div className="lg:col-span-4 flex flex-col justify-between gap-4 sm:gap-5">
                     {/* Card 2.1: Notification Channels */}
                     <div className="bg-white rounded-3xl p-5 sm:p-6 border border-blue-100/80 shadow-xs flex-1 flex flex-col justify-between">
@@ -7674,9 +7639,7 @@ export default function PatientDashboardPage({ onOpenPrescriptionModal }) {
                     </div>
                   </div>
 
-                  {/* ======================================================== */}
                   {/* COLUMN 3: Preferences, Connected Accounts & Danger Zone */}
-                  {/* ======================================================== */}
                   <div className="lg:col-span-3 flex flex-col justify-between gap-4 sm:gap-5 h-full">
                     {/* Card 3.1: Language, Theme, Billing & Connected Accounts */}
                     <div className="bg-white rounded-3xl p-5 border border-blue-100/80 shadow-xs flex-1 flex flex-col justify-between">
@@ -7834,9 +7797,7 @@ export default function PatientDashboardPage({ onOpenPrescriptionModal }) {
         </main>
       </div>
 
-      {/* ======================================================== */}
       {/* 7. CONNECTED INTERACTIVE MODALS                          */}
-      {/* ======================================================== */}
       {/* Digital Lab Report Modal */}
       {selectedReportBooking && (
         <DigitalLabReportModal
@@ -7929,9 +7890,7 @@ export default function PatientDashboardPage({ onOpenPrescriptionModal }) {
   );
 }
 
-// ===================================================================
 // CUSTOM SVG GRAPHICS TO MATCH USER REFERENCE IMAGE IDENTICALLY
-// ===================================================================
 
 // Sidebar Bottom Clipboard Graphic
 function SidebarClipboardGraphic() {

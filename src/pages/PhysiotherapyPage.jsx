@@ -12,9 +12,7 @@ import { useAuth } from '../context/AuthContext';
 import { enforceAuth } from '../utils/authGuard';
 import { isCatalogRecordAvailable, listCatalogRecords } from '../services/catalogManagementService';
 
-// =========================================================================
 // Custom Medical Vector Icons matching Reference Design
-// =========================================================================
 
 function SpineIcon({ className = "w-8 sm:w-9 h-8 sm:h-9 text-[#007A64]" }) {
   return (
@@ -227,9 +225,7 @@ export default function PhysiotherapyPage() {
   return (
     <div className="min-h-screen bg-[#F8FAFC] font-sans select-none">
       
-      {/* ========================================================================= */}
       {/* 1. HERO BANNER - Full-Width Edge to Edge (Exact Crisp Background & Cutout)  */}
-      {/* ========================================================================= */}
       <section className="relative overflow-hidden w-full border-b border-slate-200/80 bg-[#E2F4F8] min-h-[360px] sm:min-h-[390px] lg:min-h-[420px] xl:min-h-[450px] flex items-stretch">
         
         {/* Full-Width Background Image with Smooth, Subtle Ambient Light Aura */}
@@ -310,9 +306,7 @@ export default function PhysiotherapyPage() {
       {/* Main Container matching Zestmed Standard for remaining sections */}
       <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 pt-5 sm:pt-6 pb-4 sm:pb-6 space-y-8 sm:space-y-10">
 
-        {/* ========================================================================= */}
         {/* 2. FEATURE HIGHLIGHTS (4 Items Bar matching Reference Image)              */}
-        {/* ========================================================================= */}
         <section className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs py-5 sm:py-6 px-4 sm:px-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
             
@@ -363,9 +357,7 @@ export default function PhysiotherapyPage() {
           </div>
         </section>
 
-        {/* ========================================================================= */}
         {/* 3. OUR PHYSIOTHERAPY SERVICES (12 Cards in Balanced Grid)                 */}
-        {/* ========================================================================= */}
         <section id="physio-services-section" className="space-y-6">
           
           {/* Header Row */}
@@ -440,9 +432,7 @@ export default function PhysiotherapyPage() {
 
         </section>
 
-        {/* ========================================================================= */}
         {/* 4. WHY CHOOSE ZESTMED FOR PHYSIOTHERAPY? (5 Cards)                        */}
-        {/* ========================================================================= */}
         <section className="space-y-4">
           <h2 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">
             Why Choose ZESTMED for Physiotherapy?
@@ -508,9 +498,7 @@ export default function PhysiotherapyPage() {
           </div>
         </section>
 
-        {/* ========================================================================= */}
         {/* 5. CONDITIONS WE TREAT (8 Cards in One Row)                              */}
-        {/* ========================================================================= */}
         <section className="space-y-4">
           <h2 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">
             Conditions We Treat
@@ -549,10 +537,7 @@ export default function PhysiotherapyPage() {
           </div>
         </section>
 
-        {/* ========================================================================= */}
-        {/* ========================================================================= */}
         {/* 6. OUR TREATMENT PROCESS (4 Steps matching Reference Design)              */}
-        {/* ========================================================================= */}
         <section className="space-y-4">
           
           <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
@@ -673,9 +658,7 @@ export default function PhysiotherapyPage() {
 
         </section>
 
-        {/* ========================================================================= */}
         {/* 7. OUR IMPACT IN NUMBERS                                                  */}
-        {/* ========================================================================= */}
         <section className="rounded-2xl sm:rounded-[24px] bg-white border border-slate-200/90 p-5 sm:p-7 lg:p-8 shadow-2xs">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
             
@@ -769,9 +752,7 @@ export default function PhysiotherapyPage() {
           </div>
         </section>
 
-        {/* ========================================================================= */}
         {/* 8. RECOVERY CTA BANNER (Start Your Recovery Today!)                        */}
-        {/* ========================================================================= */}
         <section className="rounded-[28px] bg-gradient-to-r from-[#006A57] via-[#007A64] to-[#008970] text-white p-6 sm:p-8 lg:p-10 relative overflow-hidden shadow-md flex flex-col lg:flex-row items-center justify-between gap-6">
           
           {/* Ambient background blur elements */}
@@ -835,7 +816,6 @@ export default function PhysiotherapyPage() {
 
       </div>
 
-      {/* ========================================================================= */}
 
     </div>
   );

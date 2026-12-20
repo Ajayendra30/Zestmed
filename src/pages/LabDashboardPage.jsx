@@ -1044,9 +1044,7 @@ export default function LabDashboardPage() {
         />
       )}
 
-      {/* ======================================================== */}
       {/* 1. LEFT SIDEBAR (Dark Navy #0B2238)                      */}
-      {/* ======================================================== */}
       <aside
         className={`fixed inset-y-0 left-0 z-50 w-64 max-w-[80vw] bg-[#0B2238] flex flex-col border-r border-[#081827] justify-between overflow-hidden transition-all duration-300 ease-in-out lg:static lg:translate-x-0 lg:shrink-0 lg:visible lg:pointer-events-auto ${
           isSidebarOpen
@@ -1254,9 +1252,7 @@ export default function LabDashboardPage() {
         <div className="absolute -bottom-10 -left-10 w-48 h-48 bg-[#00BFA5]/15 rounded-full blur-3xl pointer-events-none" />
       </aside>
 
-      {/* ======================================================== */}
       {/* 2. MAIN CONTENT AREA (Header + Dashboard Body)           */}
-      {/* ======================================================== */}
       <div className="flex-1 flex flex-col min-w-0 overflow-y-auto w-full">
         {/* Top Header Bar */}
         <header className="h-16 bg-white border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between shrink-0 sticky top-0 z-20">
@@ -1383,9 +1379,7 @@ export default function LabDashboardPage() {
         <main className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 w-full max-w-full overflow-x-hidden">
           {activeMenu === 'dashboard' && (
             <>
-          {/* ======================================================== */}
           {/* 3. GREETING & DATE FILTER ROW                            */}
-          {/* ======================================================== */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
             <div>
               <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
@@ -1435,9 +1429,7 @@ export default function LabDashboardPage() {
             </div>
           </div>
 
-          {/* ======================================================== */}
           {/* 4. TOP 6 METRIC KPI CARDS ROW                            */}
-          {/* ======================================================== */}
           <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-3.5">
             {/* 1. Assigned Bookings */}
             <div
@@ -1548,9 +1540,7 @@ export default function LabDashboardPage() {
             </div>
           </div>
 
-          {/* ======================================================== */}
           {/* 5. MIDDLE SECTION: TODAY'S SCHEDULE + PROGRESS & ACTIONS */}
-          {/* ======================================================== */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Left Column: Today's Schedule (~65% width -> lg:col-span-8) */}
             <div className="lg:col-span-8 bg-white rounded-2xl p-4 sm:p-6 border border-slate-100 shadow-sm space-y-4">
@@ -1838,9 +1828,7 @@ export default function LabDashboardPage() {
             </div>
           </div>
 
-          {/* ======================================================== */}
           {/* 6. BOTTOM SECTION: RECENT ACTIVITIES + TESTS OVERVIEW    */}
-          {/* ======================================================== */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Left Column: Recent Activities (~45% width -> lg:col-span-5) */}
             <div className="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-6 border border-slate-100 shadow-sm space-y-4">
@@ -1965,9 +1953,7 @@ export default function LabDashboardPage() {
             </>
           )}
 
-          {/* ======================================================== */}
           {/* 1. ASSIGNED BOOKINGS VIEW                                */}
-          {/* ======================================================== */}
           {activeMenu === 'assigned' && (
             <div className="space-y-4 sm:space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
@@ -2132,9 +2118,7 @@ export default function LabDashboardPage() {
             </div>
           )}
 
-          {/* ======================================================== */}
           {/* 2. TODAY'S SCHEDULE VIEW                                 */}
-          {/* ======================================================== */}
           {activeMenu === 'schedule' && (
             <div className="space-y-4 sm:space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
@@ -2211,9 +2195,7 @@ export default function LabDashboardPage() {
             </div>
           )}
 
-          {/* ======================================================== */}
           {/* 3. SAMPLE COLLECTION WORKBENCH VIEW                      */}
-          {/* ======================================================== */}
           {activeMenu === 'collection' && (
             <div className="space-y-4 sm:space-y-6">
               <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
@@ -2315,9 +2297,7 @@ export default function LabDashboardPage() {
             </div>
           )}
 
-          {/* ======================================================== */}
           {/* 4. TEST PROCESSING WORKBENCH VIEW                        */}
-          {/* ======================================================== */}
           {activeMenu === 'processing' && (
             <div className="space-y-4 sm:space-y-6">
               <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
@@ -2375,9 +2355,7 @@ export default function LabDashboardPage() {
             </div>
           )}
 
-          {/* ======================================================== */}
           {/* 5. UPLOAD REPORTS DESK VIEW                              */}
-          {/* ======================================================== */}
           {activeMenu === 'upload-reports' && (
             <div className="space-y-4 sm:space-y-6">
               <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
@@ -2444,9 +2422,7 @@ export default function LabDashboardPage() {
             </div>
           )}
 
-          {/* ======================================================== */}
           {/* 6. COMPLETED TESTS ARCHIVE VIEW                          */}
-          {/* ======================================================== */}
           {activeMenu === 'completed' && (
             <div className="space-y-4 sm:space-y-6">
               <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
@@ -2514,9 +2490,7 @@ export default function LabDashboardPage() {
           )}
 
 
-          {/* ======================================================== */}
           {/* 8. MY PROFILE VIEW                                       */}
-          {/* ======================================================== */}
           {activeMenu === 'profile' && (
             <div className="space-y-4 sm:space-y-6">
               <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
@@ -2577,9 +2551,7 @@ export default function LabDashboardPage() {
         </main>
       </div>
 
-      {/* ======================================================== */}
       {/* 7. CONNECTED INTERACTIVE MODALS                          */}
-      {/* ======================================================== */}
       {/* Sample Collection Modal */}
       {selectedJobForCollection && (
         <SampleCollectionModal
@@ -2624,9 +2596,7 @@ export default function LabDashboardPage() {
   );
 }
 
-// ===================================================================
 // CUSTOM SVG GRAPHICS TO MATCH USER REFERENCE IMAGE IDENTICALLY
-// ===================================================================
 
 // Sidebar Bottom Laboratory Glassware Graphic
 function SidebarBeakersGraphic() {

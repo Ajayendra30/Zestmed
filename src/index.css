@@ -111,9 +111,7 @@
   scrollbar-width: none;
 }
 
-/* ========================================================================= */
 /* Print Styling for Single-Page Doctor Tickets, Invoices & Clinical Reports */
-/* ========================================================================= */
 @media print {
   @page {
     size: portrait;
@@ -155,9 +153,7 @@
   }
 }
 
-/* ========================================================================= */
 /* Comprehensive Dark Theme System (Activated via html.dark)                */
-/* ========================================================================= */
 html.dark {
   color-scheme: dark;
 }

@@ -644,9 +644,7 @@ export default function ReviewsFeedbackView() {
         </div>
       )}
 
-      {/* ======================================================== */}
       {/* 1. VIEW FULL REVIEW DETAILS MODAL                        */}
-      {/* ======================================================== */}
       {viewingReview && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="bg-white rounded-3xl p-6 w-full max-w-lg shadow-2xl border border-slate-200 space-y-4 animate-scale-up">
@@ -789,9 +787,7 @@ export default function ReviewsFeedbackView() {
         </div>
       )}
 
-      {/* ======================================================== */}
       {/* 2. REPLY / CLINIC RESPONSE MODAL                         */}
-      {/* ======================================================== */}
       {replyingReview && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="bg-white rounded-3xl p-6 w-full max-w-lg shadow-2xl border border-slate-200 space-y-4 animate-scale-up">
@@ -849,9 +845,7 @@ export default function ReviewsFeedbackView() {
         </div>
       )}
 
-      {/* ======================================================== */}
       {/* 3. RECORD NEW REVIEW MODAL                               */}
-      {/* ======================================================== */}
       {isCreateModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="bg-white rounded-3xl p-6 w-full max-w-lg shadow-2xl border border-slate-200 space-y-4 animate-scale-up">

@@ -156,9 +156,7 @@ export default function WellnessPackagesPage() {
   return (
     <div className="min-h-screen bg-[#F8FAFC] font-sans select-none">
 
-      {/* ========================================================================= */}
       {/* 1. HERO SECTION matching exact Reference Image 2                          */}
-      {/* ========================================================================= */}
       <section className="relative overflow-hidden w-full border-b border-slate-200/80 bg-[#EBF9F5] min-h-[380px] sm:min-h-[420px] lg:min-h-[460px] xl:min-h-[490px] flex items-stretch">
 
         {/* Hero Background Image */}
@@ -262,9 +260,7 @@ export default function WellnessPackagesPage() {
       {/* Main Page Container matching Zestmed Standard */}
       <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 pt-6 sm:pt-8 pb-4 sm:pb-6 space-y-7 sm:space-y-9">
 
-        {/* ========================================================================= */}
         {/* 2. VALUE PROPOSITION STRIP (5 items) matching Reference                   */}
-        {/* ========================================================================= */}
         <section className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs py-5 sm:py-6 px-4 sm:px-6 lg:px-8">
           <div className="w-full grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-4 lg:gap-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
 
@@ -326,9 +322,7 @@ export default function WellnessPackagesPage() {
           </div>
         </section>
 
-        {/* ========================================================================= */}
         {/* 3. "Our Wellness Packages" (4 Cards Grid) matching Reference             */}
-        {/* ========================================================================= */}
         <section id="wellness-packages-grid" className="space-y-4 sm:space-y-4.5">
 
           {/* Header Row */}
@@ -464,9 +458,7 @@ export default function WellnessPackagesPage() {
 
         </section>
 
-        {/* ========================================================================= */}
         {/* 4. "Why Choose ZESTMED for Wellness Packages?" matching Reference        */}
-        {/* ========================================================================= */}
         <section id="why-choose-section" className="space-y-5">
           <h2 className="text-2xl sm:text-3xl font-black text-[#0B1B2B] tracking-tight text-center sm:text-left">
             Why Choose ZESTMED for Wellness Packages?
@@ -542,9 +534,7 @@ export default function WellnessPackagesPage() {
           </div>
         </section>
 
-        {/* ========================================================================= */}
         {/* 5. "How It Works?" (4 Step Cards) matching Reference                      */}
-        {/* ========================================================================= */}
         <section className="space-y-5">
           <h2 className="text-2xl sm:text-3xl font-black text-[#0B1B2B] tracking-tight text-center sm:text-left">
             How It Works?
@@ -630,9 +620,7 @@ export default function WellnessPackagesPage() {
           </div>
         </section>
 
-        {/* ========================================================================= */}
         {/* 6. "Health Packages by Category" matching Reference                       */}
-        {/* ========================================================================= */}
         <section className="space-y-5">
           <h2 className="text-2xl sm:text-3xl font-black text-[#0B1B2B] tracking-tight text-center sm:text-left">
             Health Packages by Category
@@ -683,9 +671,7 @@ export default function WellnessPackagesPage() {
           </div>
         </section>
 
-        {/* ========================================================================= */}
         {/* 7. BOTTOM CALL TO ACTION BANNER matching Reference                        */}
-        {/* ========================================================================= */}
         <section className="rounded-3xl bg-gradient-to-r from-[#006853] via-[#007A64] to-[#005B48] p-6 sm:p-8 lg:p-10 text-white relative overflow-hidden shadow-lg border border-teal-600/30">
 
           {/* Subtle Ambient Glow */}

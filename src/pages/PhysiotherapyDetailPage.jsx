@@ -14,9 +14,7 @@ import { launchRazorpayCheckout } from '../services/razorpayClient';
 import { recordAndPlayNotification } from '../utils/notificationSound';
 import { enforceAuth } from '../utils/authGuard';
 
-// =========================================================================
 // Custom SVG Icons matching Reference Design & ZESTMED Branding
-// =========================================================================
 
 function CertifiedPhysioIcon({ className = "w-6 h-6 text-[#0B1E3F]" }) {
   return (

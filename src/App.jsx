@@ -78,10 +78,8 @@ function AppContent() {
     }
   };
 
-  // =========================================================================
   // 1. DEDICATED ADMIN PANEL: http://localhost:5173/admin
   // Completely separate panel with its own layout, sidebar, components & functions
-  // =========================================================================
   const isAdminPortal = location.pathname.startsWith('/admin') || location.pathname === '/admin-dashboard' ||
     location.pathname.startsWith('/admin-dashboard/') || activeSubdomain === 'admin';
   if (isAdminPortal) {
@@ -102,10 +100,8 @@ function AppContent() {
     );
   }
 
-  // =========================================================================
   // 2. DEDICATED LAB PANEL: http://localhost:5173/lab
   // Completely separate panel with its own layout, cold-chain, components & functions
-  // =========================================================================
   const isLabExecutivePath =
     location.pathname === '/lab' ||
     location.pathname.startsWith('/lab/') ||
@@ -142,9 +138,7 @@ function AppContent() {
     );
   }
 
-  // =========================================================================
   // 3. STANDALONE PATIENT DASHBOARD: http://localhost:5173/patient-dashboard
-  // =========================================================================
   const isPatientDashboardPath =
     location.pathname === '/patient-dashboard' ||
     location.pathname.startsWith('/patient-dashboard/') ||
@@ -169,9 +163,7 @@ function AppContent() {
     );
   }
 
-  // =========================================================================
   // 4. MAIN CONSUMER STOREFRONT: http://localhost:5173/
-  // =========================================================================
   return (
     <div className="flex flex-col min-h-screen bg-surface">
       {/* Global Navbar */}

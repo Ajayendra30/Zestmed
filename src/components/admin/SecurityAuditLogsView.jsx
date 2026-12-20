@@ -554,9 +554,7 @@ export default function SecurityAuditLogsView() {
         </div>
       )}
 
-      {/* ======================================================== */}
       {/* 1. VIEW FULL AUDIT LOG DETAILS MODAL                     */}
-      {/* ======================================================== */}
       {viewingLog && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="bg-white rounded-3xl p-6 w-full max-w-lg shadow-2xl border border-slate-200 space-y-4 animate-scale-up">
@@ -650,9 +648,7 @@ export default function SecurityAuditLogsView() {
         </div>
       )}
 
-      {/* ======================================================== */}
       {/* 2. RECORD AUDIT EVENT MODAL                              */}
-      {/* ======================================================== */}
       {isCreateModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="bg-white rounded-3xl p-6 w-full max-w-lg shadow-2xl border border-slate-200 space-y-4 animate-scale-up">

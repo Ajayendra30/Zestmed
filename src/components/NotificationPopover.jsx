@@ -287,9 +287,7 @@ export default function NotificationPopover({
           : 'fixed left-3 right-3 top-16 sm:top-auto sm:left-auto sm:right-0 sm:absolute sm:mt-2 w-auto sm:w-[340px] bg-white text-slate-900 rounded-2xl shadow-2xl shadow-slate-900/15 border border-slate-200/80 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150 select-none'
       }
     >
-      {/* ========================================================================= */}
       {/* 1. NOTIFICATIONS LIST VIEW (Clean Zestmed Theme)                           */}
-      {/* ========================================================================= */}
       {view === 'list' && (
         <div className="flex flex-col max-h-[75dvh] sm:max-h-[460px]">
           {/* Header */}
@@ -410,9 +408,7 @@ export default function NotificationPopover({
         </div>
       )}
 
-      {/* ========================================================================= */}
       {/* 2. NOTIFICATION SETTINGS VIEW (Clean Zestmed Theme)                        */}
-      {/* ========================================================================= */}
       {view === 'settings' && (
         <div className="flex flex-col max-h-[480px]">
           {/* Header with Back Arrow */}

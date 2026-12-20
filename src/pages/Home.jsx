@@ -117,9 +117,7 @@ export default function Home({
       {/* 7. Frequently Asked Questions (FAQs) (6 accordion cards) */}
       <FAQ />
 
-      {/* ======================================================== */}
       {/* CONNECTED INTERACTIVE MODALS                             */}
-      {/* ======================================================== */}
       <ProductDetailModal
         product={selectedProduct}
         onClose={() => setSelectedProduct(null)}

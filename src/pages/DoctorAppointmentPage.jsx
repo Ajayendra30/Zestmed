@@ -25,9 +25,7 @@ import {
 } from '../utils/doctorCatalog';
 import DoctorHero from '../components/DoctorHero';
 
-// =========================================================================
 // Pixel-accurate Medical Specialty SVG Icons matching Reference Image
-// =========================================================================
 
 function StethoscopeIcon({ className = "w-7 h-7 text-[#007A64]" }) {
   return (
@@ -660,9 +658,7 @@ export default function DoctorAppointmentPage() {
   return (
     <div className="min-h-screen bg-[#F8FAFC] font-sans select-none">
 
-      {/* ========================================================================= */}
       {/* 1. HERO BANNER - Full-Width Edge to Edge (No Outer Card Box)              */}
-      {/* ========================================================================= */}
       <DoctorHero
         selectedSpecialty={selectedSpecialty}
         setSelectedSpecialty={setSelectedSpecialty}
@@ -682,9 +678,7 @@ export default function DoctorAppointmentPage() {
       {/* Main Container matching Zestmed Standard for remaining sections */}
       <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 pt-5 sm:pt-6 pb-4 sm:pb-6 space-y-7 sm:space-y-8">
 
-        {/* ========================================================================= */}
         {/* 2. FEATURE BADGES BAR (5 Items Strip matching Reference Image)           */}
-        {/* ========================================================================= */}
         <section className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs py-5 sm:py-6 px-4 sm:px-6">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 lg:gap-5 divide-y-0 sm:divide-x divide-slate-100">
 
@@ -746,9 +740,7 @@ export default function DoctorAppointmentPage() {
           </div>
         </section>
 
-        {/* ========================================================================= */}
         {/* 3. BROWSE BY SPECIALTY (10 Medical Specialties matching Reference)       */}
-        {/* ========================================================================= */}
         <section className="space-y-3.5 sm:space-y-4">
 
           {/* Header Row */}
@@ -811,9 +803,7 @@ export default function DoctorAppointmentPage() {
           </div>
         </section>
 
-        {/* ========================================================================= */}
         {/* 4. MEET OUR SPECIALIST DOCTORS (NE Health Hub Architecture & Design)     */}
-        {/* ========================================================================= */}
         <section id="top-doctors-section" className="space-y-5 pt-2">
 
           {/* Section Header matching NE Health Hub Structure */}
@@ -1102,9 +1092,7 @@ export default function DoctorAppointmentPage() {
 
         </section>
 
-        {/* ========================================================================= */}
         {/* 5. HOW TO BOOK A DOCTOR APPOINTMENT? (Matches Reference Image)            */}
-        {/* ========================================================================= */}
         <section className="rounded-[28px] bg-gradient-to-r from-[#F0FAF7] via-[#F4FBF9] to-[#EAF7F4] border border-[#D5EFE8] p-6 sm:p-7 lg:p-8 relative overflow-hidden shadow-2xs">
 
           <h2 className="text-xl sm:text-2xl font-black text-[#0F1E36] tracking-tight mb-5 sm:mb-6">
@@ -1231,9 +1219,7 @@ export default function DoctorAppointmentPage() {
 
         </section>
 
-        {/* ========================================================================= */}
         {/* 6. WHY CHOOSE ZESTMED? (4 Cards matching Reference Image)                */}
-        {/* ========================================================================= */}
         <section className="space-y-4">
           <h2 className="text-2xl sm:text-3xl font-black text-[#0F1E36] tracking-tight">
             Why Choose ZESTMED?
@@ -1288,9 +1274,7 @@ export default function DoctorAppointmentPage() {
           </div>
         </section>
 
-        {/* ========================================================================= */}
         {/* 7. WHAT OUR PATIENTS SAY (Testimonials with Carousel Controls)           */}
-        {/* ========================================================================= */}
         <section className="space-y-4">
 
           <div className="flex items-center justify-between">
@@ -1350,9 +1334,7 @@ export default function DoctorAppointmentPage() {
           </div>
         </section>
 
-        {/* ========================================================================= */}
         {/* 8. BOTTOM CTA BANNER (Consult with Expert Doctors Today!)                */}
-        {/* ========================================================================= */}
         <section className="rounded-[28px] bg-gradient-to-r from-[#006A57] via-[#007A64] to-[#008970] text-white p-6 sm:p-8 lg:p-10 relative overflow-hidden shadow-md flex flex-col lg:flex-row items-center justify-between gap-6">
 
           {/* Ambient background blur elements */}
@@ -1412,9 +1394,7 @@ export default function DoctorAppointmentPage() {
 
       </div>
 
-      {/* ========================================================================= */}
       {/* 9. INTERACTIVE APPOINTMENT BOOKING MODAL                                  */}
-      {/* ========================================================================= */}
       {isBookingModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-900/60 backdrop-blur-xs transition-opacity animate-fade-in">
           <div

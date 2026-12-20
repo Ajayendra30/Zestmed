@@ -2338,9 +2338,7 @@ export default function AdminDashboardPage() {
         />
       )}
 
-      {/* ======================================================== */}
       {/* 1. LEFT SIDEBAR (Dark Navy #0B2238)                      */}
-      {/* ======================================================== */}
       <aside
         className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[80vw] bg-[#0B2238] flex flex-col select-none border-r border-[#081827] overflow-hidden transition-all duration-300 ease-in-out lg:static lg:translate-x-0 lg:shrink-0 lg:visible lg:pointer-events-auto ${
           isSidebarOpen
@@ -2651,9 +2649,7 @@ export default function AdminDashboardPage() {
         </div>
       </aside>
 
-      {/* ======================================================== */}
       {/* 2. MAIN CONTENT AREA (Header + Dashboard Body)           */}
-      {/* ======================================================== */}
       <div className="flex-1 flex flex-col min-w-0 overflow-y-auto w-full">
         {/* Top Header Bar */}
         <header className="h-16 bg-white border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between shrink-0 sticky top-0 z-20">
@@ -2817,9 +2813,7 @@ export default function AdminDashboardPage() {
         <main className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 w-full max-w-full overflow-x-hidden">
           {activeMenu === 'dashboard' && (
             <>
-          {/* ======================================================== */}
           {/* 3. TITLE & DATE FILTER ROW                               */}
-          {/* ======================================================== */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-2xl bg-[#00A68A] text-white flex items-center justify-center shrink-0 shadow-sm">
@@ -2921,9 +2915,7 @@ export default function AdminDashboardPage() {
             </div>
           </div>
 
-          {/* ======================================================== */}
           {/* 4. TOP 5 METRIC CARDS ROW                                */}
-          {/* ======================================================== */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 sm:gap-4">
             {kpiMetrics.map((kpi, idx) => {
               const Icon = kpi.icon;
@@ -2964,9 +2956,7 @@ export default function AdminDashboardPage() {
             })}
           </div>
 
-          {/* ======================================================== */}
           {/* 5. ANALYTICS ROW: EXPANDED REVENUE OVERVIEW + ORDERS     */}
-          {/* ======================================================== */}
           <div className="space-y-5 lg:space-y-6">
             {/* UPPER ROW: REVENUE OVERVIEW (LEFT ~67%) & ORDERS BY CATEGORY (RIGHT ~33%) */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
@@ -3459,9 +3449,7 @@ export default function AdminDashboardPage() {
             </>
           )}
 
-          {/* ======================================================== */}
           {/* USERS: PATIENTS DIRECTORY                                */}
-          {/* ======================================================== */}
           {(activeMenu === 'users' || activeMenu === 'users-patients') && (
             <div className="space-y-4 sm:space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
@@ -3614,9 +3602,7 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* ======================================================== */}
           {/* USERS: LAB EXECUTIVES                                    */}
-          {/* ======================================================== */}
           {(activeMenu === 'lab-executives' || activeMenu === 'users-executives') && (() => {
             const filteredExecutives = executivesList.filter((ex) => {
               if (!searchQuery.trim()) return true;
@@ -3774,9 +3760,7 @@ export default function AdminDashboardPage() {
             );
           })()}
 
-          {/* ======================================================== */}
           {/* USERS: ADMINS                                            */}
-          {/* ======================================================== */}
           {activeMenu === 'users-admins' && (
             <div className="space-y-4 sm:space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
@@ -3875,9 +3859,7 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* ======================================================== */}
           {/* CLINICAL SERVICES: DOCTOR APPOINTMENTS                   */}
-          {/* ======================================================== */}
           {(activeMenu === 'doctor-management' || activeMenu === 'appointments-doctor') && (
             <div className="space-y-4 sm:space-y-6">
               <CatalogManagementView kind="doctors" />
@@ -4160,9 +4142,7 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* ======================================================== */}
           {/* MEDICINES: CATEGORIES                                    */}
-          {/* ======================================================== */}
           {activeMenu === 'medicines-categories' && (
             <div className="space-y-4 sm:space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
@@ -4229,9 +4209,7 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* ======================================================== */}
           {/* MEDICINES: ADD MEDICINE                                  */}
-          {/* ======================================================== */}
           {activeMenu === 'medicines-add' && (
             <div className="bg-white rounded-3xl p-5 sm:p-7 lg:p-8 border border-slate-100 shadow-sm max-w-7xl mx-auto">
               <form
@@ -4826,7 +4804,6 @@ export default function AdminDashboardPage() {
               </form>
             </div>
           )}
-          {/* ======================================================== */}
           {(activeMenu === 'lab-tests' || activeMenu === 'diagnostic-tests') && (
             <div className="space-y-4 sm:space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
@@ -5080,9 +5057,7 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* ======================================================== */}
           {/* LAB BOOKINGS CENTRAL MANAGER                             */}
-          {/* ======================================================== */}
           {activeMenu === 'lab-bookings' && (
             <div className="space-y-4 sm:space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
@@ -5247,9 +5222,7 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* ======================================================== */}
           {/* 9. CENTRAL BOOKINGS MANAGEMENT CONSOLE                    */}
-          {/* ======================================================== */}
           {(activeMenu === 'bookings-management' || activeMenu === 'bookings' || activeMenu === 'master-bookings') && (
             <BookingsManagementView
               doctorAppointments={doctorAppointments}
@@ -5264,9 +5237,7 @@ export default function AdminDashboardPage() {
             />
           )}
 
-          {/* ======================================================== */}
           {/* ORDERS MANAGER                                           */}
-          {/* ======================================================== */}
           {activeMenu === 'orders' && (
             <div className="space-y-4 sm:space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
@@ -5447,9 +5418,7 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* ======================================================== */}
           {/* PRESCRIPTIONS QUEUE                                      */}
-          {/* ======================================================== */}
           {activeMenu === 'prescriptions' && (() => {
             const filteredPrescriptions = prescriptionsList.filter((rx) => {
               if (!searchQuery.trim()) return true;
@@ -5606,9 +5575,7 @@ export default function AdminDashboardPage() {
             );
           })()}
 
-          {/* ======================================================== */}
           {/* INVENTORY WAREHOUSE MANAGER                              */}
-          {/* ======================================================== */}
           {activeMenu === 'inventory' && (() => {
             const lowStockItems = adminMedicines.filter((m) => (m.stock || 0) < (m.threshold || 50));
             return (
@@ -5727,9 +5694,7 @@ export default function AdminDashboardPage() {
             );
           })()}
 
-          {/* ======================================================== */}
           {/* PAYMENTS & RAZORPAY GATEWAY LEDGER                       */}
-          {/* ======================================================== */}
           {activeMenu === 'payments' && (
             <div className="space-y-4 sm:space-y-6">
               {/* Header */}
@@ -5957,9 +5922,7 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* ======================================================== */}
           {/* 13. REPORTS MANAGEMENT VIEW                             */}
-          {/* ======================================================== */}
           {(activeMenu === 'reports' || activeMenu === 'reports-management') && (
             <ReportsManagementView
               diagnosticLabBookings={[...diagnosticLabBookings, ...wellnessBookings]}
@@ -5997,9 +5960,7 @@ export default function AdminDashboardPage() {
             />
           )}
 
-          {/* ======================================================== */}
           {/* REPORTS & ANALYTICS                                      */}
-          {/* ======================================================== */}
           {activeMenu === 'analytics' && (() => {
             const activeOrders = medicineOrders.filter(isActiveRevenueRecord);
             const activeLabs = diagnosticLabBookings.filter(isActiveRevenueRecord);
@@ -6078,23 +6039,17 @@ export default function AdminDashboardPage() {
           })()}
 
 
-          {/* ======================================================== */}
           {/* 16. REVIEWS & FEEDBACK MODERATION CONSOLE                */}
-          {/* ======================================================== */}
           {(activeMenu === 'reviews' || activeMenu === 'reviews-feedback' || activeMenu === 'feedback') && (
             <ReviewsFeedbackView />
           )}
 
-          {/* ======================================================== */}
           {/* 17. SUPPORT & COMPLAINTS HELP DESK                       */}
-          {/* ======================================================== */}
           {(activeMenu === 'support' || activeMenu === 'support-complaints' || activeMenu === 'complaints') && (
             <SupportComplaintsView adminName={staffUser?.name || staffUser?.full_name || staffUser?.email || 'Zestmed Admin'} />
           )}
 
-          {/* ======================================================== */}
           {/* SETTINGS                                                 */}
-          {/* ======================================================== */}
           {activeMenu === 'settings' && (
             <div className="space-y-4 sm:space-y-6">
               <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
@@ -6199,9 +6154,7 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* ======================================================== */}
           {/* 22. SECURITY & AUDIT LOGS CONSOLE                        */}
-          {/* ======================================================== */}
           {(activeMenu === 'audit-logs' || activeMenu === 'security' || activeMenu === 'security-audit') && (
             <SecurityAuditLogsView />
           )}

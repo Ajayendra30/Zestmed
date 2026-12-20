@@ -230,9 +230,7 @@ const savePatientBooking = async ({ table, idColumn, cacheKey, id, booking, payl
   return record;
 };
 
-// ------------------------------------------------------------------------------
 // 1. PATIENT PROFILES
-// ------------------------------------------------------------------------------
 
 export const getPatientProfile = async (phone) => {
   if (!phone) return null;
@@ -483,9 +481,7 @@ export const getAllPatients = async () => {
   return local.filter((p) => !isExcluded(p));
 };
 
-// ------------------------------------------------------------------------------
 // 2. DOCTOR APPOINTMENTS
-// ------------------------------------------------------------------------------
 
 export const getDoctorAppointments = async (phone = null) => {
   const clean = normalizePhone(phone);
@@ -647,9 +643,7 @@ export const updateDoctorAppointmentStatus = async (id, status) => {
   return updatePatientBookingStatus({ id, itemType: 'doctor' }, status);
 };
 
-// ------------------------------------------------------------------------------
 // 2B. VERIFIED SPECIALIST DOCTORS (DATABASE + CACHED REGISTRY)
-// ------------------------------------------------------------------------------
 
 export const getDoctors = async (specialtyFilter = null) => {
   const records = await listCatalogRecords('doctors');
@@ -688,9 +682,7 @@ export const getDoctorById = async (id) => {
   return allDocs.find((d) => String(d.id) === String(id)) || null;
 };
 
-// ------------------------------------------------------------------------------
 // 3. PHYSIOTHERAPY BOOKINGS
-// ------------------------------------------------------------------------------
 
 export const getPhysioBookings = async (phone = null) => {
   if (isDatabaseConfigured()) {
@@ -774,9 +766,7 @@ export const updatePhysioStatus = async (id, status) => {
   return updatePatientBookingStatus({ id, itemType: 'physiotherapy' }, status);
 };
 
-// ------------------------------------------------------------------------------
 // 4. SURGERY PACKAGES
-// ------------------------------------------------------------------------------
 
 export const getSurgeryBookings = async (phone = null) => {
   if (isDatabaseConfigured()) {
@@ -857,9 +847,7 @@ export const updateSurgeryStatus = async (id, status) => {
   return updatePatientBookingStatus({ id, itemType: 'surgery' }, status);
 };
 
-// ------------------------------------------------------------------------------
 // 5. WELLNESS PACKAGES
-// ------------------------------------------------------------------------------
 
 export const getWellnessPackages = async (categoryFilter = null) => {
   const records = await listCatalogRecords('wellness').catch((err) => {
@@ -978,9 +966,7 @@ export const updateWellnessStatus = async (id, status) => {
   return updatePatientBookingStatus({ id, itemType: 'wellness' }, status);
 };
 
-// ------------------------------------------------------------------------------
 // 6. DIAGNOSTIC / LAB BOOKINGS
-// ------------------------------------------------------------------------------
 
 export const getLabBookings = async (phone = null) => {
   if (isDatabaseConfigured()) {
@@ -1209,9 +1195,7 @@ export const publishDiagnosticReport = async (bookingId, reportPayload = {}) => 
   return { id: bookingId, bookingId, status, isPublished: true };
 };
 
-// ------------------------------------------------------------------------------
 // 7. MEDICINE ORDERS
-// ------------------------------------------------------------------------------
 
 export const getMedicineOrders = async (phone = null) => {
   if (isDatabaseConfigured()) {
@@ -1427,9 +1411,7 @@ export const cancelPatientBooking = async (booking) => {
   return result.booking;
 };
 
-// ------------------------------------------------------------------------------
 // 8. LAB EXECUTIVES
-// ------------------------------------------------------------------------------
 
 export const getLabExecutives = async () => {
   let deletedSet = new Set();
@@ -1674,9 +1656,7 @@ export const savePlatformSettings = async (settings) => {
   return payload;
 };
 
-// ------------------------------------------------------------------------------
 // 9. INQUIRIES & CONTACT
-// ------------------------------------------------------------------------------
 export {
   createSupportTicket,
   fetchSupportTickets,
@@ -1690,9 +1670,7 @@ export const submitInquiry = async (inquiryData) => {
   return await createSupportTicket(inquiryData);
 };
 
-// ------------------------------------------------------------------------------
 // 10. UNIFIED USER BOOKINGS (Fetch Real Database Records for Logged-In User)
-// ------------------------------------------------------------------------------
 
 export const getUserBookings = async (user) => {
   if (!user) return [];
@@ -2255,9 +2233,7 @@ export const getUserBookings = async (user) => {
     });
 };
 
-// ------------------------------------------------------------------------------
 // 8. RAZORPAY PAYMENT TRANSACTIONS & BOOKING LINKAGE
-// ------------------------------------------------------------------------------
 
 export const savePaymentTransaction = async (paymentData) => {
   if (!paymentData) return null;
@@ -2417,9 +2393,7 @@ export const getPaymentTransactions = async () => {
   return getLocalData('zestmed_payment_transactions', []);
 };
 
-// ==============================================================================
 // REVIEWS & FEEDBACK SERVICES
-// ==============================================================================
 export {
   fetchReviews,
   createReview,
@@ -2429,9 +2403,7 @@ export {
   calculateRatingMetrics
 } from './reviewService.js';
 
-// ==============================================================================
 // SECURITY & AUDIT LOG SERVICES
-// ==============================================================================
 export {
   fetchAuditLogs,
   recordAuditLog,

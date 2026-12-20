@@ -186,9 +186,7 @@ export default function DigitalLabReportModal({ isOpen = true, onClose, booking 
           data-print-container="report"
           className="p-5 sm:p-8 md:p-10 max-h-[82vh] overflow-y-auto space-y-5 bg-white text-slate-900 font-sans print:max-h-none print:p-6 print:overflow-visible print-avoid-break relative"
         >
-          {/* ================================================================ */}
           {/* 1. TOP HEADER: EXACT ZESTMED NAVBAR LOGO + CONTACTS INFO        */}
-          {/* ================================================================ */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200/80 gap-3">
             {/* Left: Exact ZESTMED Navbar Logo */}
             <div className="flex items-center gap-3">
@@ -220,9 +218,7 @@ export default function DigitalLabReportModal({ isOpen = true, onClose, booking 
             </div>
           </div>
 
-          {/* ================================================================ */}
           {/* 2. REPORT TITLE & LAB INFORMATION                              */}
-          {/* ================================================================ */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
             {/* Left: Icon + Title */}
             <div className="flex items-center gap-3.5">
@@ -253,9 +249,7 @@ export default function DigitalLabReportModal({ isOpen = true, onClose, booking 
             </div>
           </div>
 
-          {/* ================================================================ */}
           {/* 3. PATIENT INFORMATION & REPORT INFORMATION (2 COLUMNS)          */}
-          {/* ================================================================ */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Left Card: Patient Information */}
             <div className="rounded-2xl border border-sky-100 bg-white overflow-hidden shadow-2xs">
@@ -318,9 +312,7 @@ export default function DigitalLabReportModal({ isOpen = true, onClose, booking 
             </div>
           </div>
 
-          {/* ================================================================ */}
           {/* 4. TEST RESULTS TABLE WITH TEAL GRADIENT HEADER                 */}
-          {/* ================================================================ */}
           <div className="rounded-2xl border border-teal-200/90 overflow-hidden shadow-2xs bg-white">
             {/* Gradient Header Banner */}
             <div className="bg-gradient-to-r from-[#006E82] via-[#008F83] to-[#00A887] px-5 py-3 flex items-center gap-2 text-white">
@@ -390,9 +382,7 @@ export default function DigitalLabReportModal({ isOpen = true, onClose, booking 
             </div>
           </div>
 
-          {/* ================================================================ */}
           {/* 5. NOTE CARD                                                    */}
-          {/* ================================================================ */}
           <div className="rounded-2xl bg-[#F0F7FE] border border-sky-100 p-4 flex items-start gap-3 text-xs">
             <Info className="w-5 h-5 text-sky-600 shrink-0 mt-0.5" />
             <div className="space-y-1">
@@ -443,7 +433,6 @@ export default function DigitalLabReportModal({ isOpen = true, onClose, booking 
           <div className="rounded-2xl border border-teal-200/90 bg-white/95 px-4 py-3 text-center text-xs font-medium text-slate-600 shadow-2xs">
             Report details are shown as provided by the laboratory. Refer to the attached laboratory file for the complete report.
           </div>
-          {/* ================================================================ */}
           <div className="rounded-2xl border border-teal-200/90 bg-white/95 px-4 py-3 shadow-2xs">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4 text-xs font-bold text-slate-700">
               <div className="flex items-center justify-center gap-1.5">

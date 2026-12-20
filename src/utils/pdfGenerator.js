@@ -104,9 +104,7 @@ export class SimplePdfDocument {
   }
 }
 
-// -----------------------------------------------------------------------------
 // 1. Clinical Diagnostic Lab Report PDF (Matching Official Reference Template)
-// -----------------------------------------------------------------------------
 export function createClinicalReportPdfBlob(report) {
   const doc = new SimplePdfDocument();
   const testName = report.test || report.testName || 'Diagnostic Test Report';
@@ -309,9 +307,7 @@ export function createClinicalReportPdfBlob(report) {
   return doc.buildBlob();
 }
 
-// -----------------------------------------------------------------------------
 // 2. Medicine Order Tax Invoice PDF
-// -----------------------------------------------------------------------------
 export function createOrderInvoicePdfBlob(order) {
   const doc = new SimplePdfDocument();
   const invoiceId = order.id || 'ZM-ORD-9821';
@@ -412,9 +408,7 @@ export function createOrderInvoicePdfBlob(order) {
   return doc.buildBlob();
 }
 
-// -----------------------------------------------------------------------------
 // 3. Statutory Regulatory Document PDF (for Admin Razorpay Verification)
-// -----------------------------------------------------------------------------
 export function createStatutoryDocPdfBlob(docData) {
   const doc = new SimplePdfDocument();
   const title = docData.title || 'Statutory Business Document';
@@ -467,9 +461,7 @@ export function createStatutoryDocPdfBlob(docData) {
   return doc.buildBlob();
 }
 
-// -----------------------------------------------------------------------------
 // 4. Specialist Doctor Consultation Reference Ticket PDF
-// -----------------------------------------------------------------------------
 export function createDoctorTicketPdfBlob(ticket) {
   const doc = new SimplePdfDocument();
   const ticketId = ticket.id || ticket.bookingId || 'ZM-DOC-TICKET';
@@ -557,9 +549,7 @@ export function createDoctorTicketPdfBlob(ticket) {
   return doc.buildBlob();
 }
 
-// -----------------------------------------------------------------------------
 // Download, View, and Print Triggers
-// -----------------------------------------------------------------------------
 export function downloadPdfBlob(blob, filename) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

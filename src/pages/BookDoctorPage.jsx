@@ -575,9 +575,7 @@ export default function BookDoctorPage() {
           </div>
         </div>
 
-        {/* ========================================================================= */}
         {/* TAB 1: NEW APPOINTMENT FORM                                               */}
-        {/* ========================================================================= */}
         {activeTab === 'new' && (
           <div>
             {!confirmedTicket ? (
@@ -1023,9 +1021,7 @@ export default function BookDoctorPage() {
           </div>
         )}
 
-        {/* ========================================================================= */}
         {/* TAB 2: MY APPOINTMENTS HISTORY                                            */}
-        {/* ========================================================================= */}
         {activeTab === 'my-appointments' && (
           <div className="space-y-4 print:hidden">
             {patientAppointments.length === 0 ? (

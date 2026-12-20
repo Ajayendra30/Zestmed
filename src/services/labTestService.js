@@ -771,13 +771,13 @@ export async function saveLabTest(testData) {
         .eq('id', targetId);
 
       if (updErr) {
-        console.error('[LabTestService] SQLite update error:', updErr);
+        console.error('[LabTestService] Database update error:', updErr);
         if (updErr.code === '42501') {
-          throw new Error('SQLite database operation failed: the local database denied this write.');
+          throw new Error('Database operation failed: the database denied this write.');
         }
         throw new Error(`Database update failed: ${updErr.message}`);
       }
-      console.log(`[LabTestService] Successfully updated "${normalized.name}" in SQLite`);
+      console.log(`[LabTestService] Successfully updated "${normalized.name}" in database`);
     } else {
       // Insert new record
       const { data: insertedRows, error: insErr } = await databaseClient
@@ -786,9 +786,9 @@ export async function saveLabTest(testData) {
         .select();
 
       if (insErr) {
-        console.error('[LabTestService] SQLite insert error:', insErr);
+        console.error('[LabTestService] Database insert error:', insErr);
         if (insErr.code === '42501') {
-          throw new Error('SQLite database operation failed: the local database denied this write.');
+          throw new Error('Database operation failed: the database denied this write.');
         }
         throw new Error(`Database insert failed: ${insErr.message}`);
       }
@@ -796,7 +796,7 @@ export async function saveLabTest(testData) {
       if (insertedRows && insertedRows.length > 0 && insertedRows[0].id) {
         normalized.id = insertedRows[0].id;
       }
-      console.log(`[LabTestService] Successfully inserted "${normalized.name}" into SQLite`);
+      console.log(`[LabTestService] Successfully inserted "${normalized.name}" into database`);
     }
   }
 
@@ -911,13 +911,13 @@ export async function deleteLabTest(idOrName) {
       .or(`id.eq.${toDelete.id},name.ilike.${toDelete.name}`);
 
     if (delErr) {
-      console.error('[LabTestService] SQLite delete error:', delErr);
+      console.error('[LabTestService] Database delete error:', delErr);
       if (delErr.code === '42501') {
-        throw new Error('SQLite database operation failed: the local database denied this write.');
+        throw new Error('Database operation failed: the database denied this write.');
       }
       throw new Error(`Database delete failed: ${delErr.message}`);
     }
-    console.log(`[LabTestService] Successfully deleted "${toDelete.name}" from SQLite`);
+    console.log(`[LabTestService] Successfully deleted "${toDelete.name}" from database`);
   }
 
   // 2. Update local storage

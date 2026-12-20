@@ -179,9 +179,7 @@ export default function SurgeryPackagesPage() {
   return (
     <div className="min-h-screen bg-[#F8FBFA] font-sans text-slate-800 antialiased selection:bg-[#007A64] selection:text-white">
       
-      {/* ========================================================================= */}
       {/* 1. HERO SECTION - Recreated to exact reference design                       */}
-      {/* ========================================================================= */}
       <section className="relative overflow-hidden w-full border-b border-slate-200/80 bg-[#E8F6F8] min-h-[400px] sm:min-h-[450px] lg:min-h-[500px] xl:min-h-[540px] flex items-stretch">
         
         {/* Full-Width Background Image */}
@@ -291,9 +289,7 @@ export default function SurgeryPackagesPage() {
       {/* Main Responsive Container for subsequent sections */}
       <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 pt-8 sm:pt-10 pb-4 sm:pb-6 space-y-9 sm:space-y-12">
 
-        {/* ========================================================================= */}
         {/* 2. VALUE PROPOSITION STRIP (4 Key Pillars)                                */}
-        {/* ========================================================================= */}
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
           
           <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-xs flex items-center gap-4 hover:shadow-md hover:border-teal-200 transition duration-200">
@@ -326,9 +322,7 @@ export default function SurgeryPackagesPage() {
 
         </section>
 
-        {/* ========================================================================= */}
         {/* 3. OUR SURGERY PACKAGES (6 Procedure Cards)                               */}
-        {/* ========================================================================= */}
         <section id="our-surgery-packages" className="space-y-4 sm:space-y-5">
           
           <div className="flex items-center justify-between">
@@ -396,9 +390,7 @@ export default function SurgeryPackagesPage() {
 
         </section>
 
-        {/* ========================================================================= */}
         {/* 4. WHY CHOOSE ZESTMED FOR SURGERY? (5 Cards)                              */}
-        {/* ========================================================================= */}
         <section className="space-y-4">
           <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
             Why Choose ZESTMED for Surgery?
@@ -464,9 +456,7 @@ export default function SurgeryPackagesPage() {
           </div>
         </section>
 
-        {/* ========================================================================= */}
         {/* 5. OUR SURGERY PROCESS (4 Steps with chevrons)                            */}
-        {/* ========================================================================= */}
         <section className="space-y-4">
           <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
             Our Surgery Process
@@ -533,9 +523,7 @@ export default function SurgeryPackagesPage() {
           </div>
         </section>
 
-        {/* ========================================================================= */}
         {/* 6. WORLD-CLASS SURGICAL FACILITIES AT ZESTMED (Facilities Showcase)        */}
-        {/* ========================================================================= */}
         <section className="rounded-3xl border border-teal-200/70 bg-gradient-to-r from-[#E6FAF5] via-[#E2F7F2] to-white p-7 sm:p-9 lg:p-11 relative overflow-hidden shadow-xs">
           
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
@@ -568,9 +556,7 @@ export default function SurgeryPackagesPage() {
           </div>
         </section>
 
-        {/* ========================================================================= */}
         {/* 7. OTHER SURGERY CATEGORIES (7 Cards Grid)                                */}
-        {/* ========================================================================= */}
         <section className="space-y-4">
           <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
             Other Surgery Categories
@@ -597,9 +583,7 @@ export default function SurgeryPackagesPage() {
           </div>
         </section>
 
-        {/* ========================================================================= */}
         {/* 8. BOTTOM CALL TO ACTION BANNER                                           */}
-        {/* ========================================================================= */}
         <section id="surgery-planning-cta" className="rounded-3xl bg-gradient-to-r from-[#006853] via-[#007A64] to-[#005B48] p-6 sm:p-8 lg:p-10 text-white relative overflow-hidden shadow-lg border border-teal-600/30">
           
           {/* Subtle Ambient Glow */}
